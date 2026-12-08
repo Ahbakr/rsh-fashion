@@ -8,28 +8,61 @@ const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
 const supabase = url && key ? createClient(url, key) : null
 
-type Status = 'checking' | 'connected' | 'not-configured' | 'error'
+type Product = {
+  id: string
+  name: string
+  slug: string
+  base_price: number
+  product_images: { url: string; kind: string; sort_order: number }[]
+}
 
 function Home() {
-  const [status, setStatus] = useState<Status>('checking')
+  const [products, setProducts] = useState<Product[]>([])
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
+
   useEffect(() => {
-    if (!supabase) { setStatus('not-configured'); return }
-    supabase.auth.getSession()
-      .then(({ error }) => setStatus(error ? 'error' : 'connected'))
-      .catch(() => setStatus('error'))
+    if (!supabase) { setState('error'); return }
+    supabase
+      .from('products')
+      .select('id,name,slug,base_price,product_images(url,kind,sort_order)')
+      .eq('is_new_collection', true)
+      .order('sort_order')
+      .then(({ data, error }) => {
+        if (error) { setState('error'); return }
+        setProducts((data ?? []) as Product[])
+        setState('ready')
+      })
   }, [])
-  const label: Record<Status, string> = {
-    checking: 'Checking connection…',
-    connected: 'Supabase: Connected',
-    'not-configured': 'Supabase: Not configured',
-    error: 'Supabase: Error',
+
+  const imageOf = (p: Product) => {
+    const img = p.product_images.find((i) => i.kind === 'primary') ?? p.product_images[0]
+    return img ? `${import.meta.env.BASE_URL}${img.url}` : null
   }
+
   return (
-    <main className="home">
-      <h1 className="logo">R&amp;SH</h1>
-      <p className="tag">Everyday Essentials, Elevated.</p>
-      <span className={`status ${status}`}>{label[status]}</span>
-    </main>
+    <>
+      <header className="top">
+        <h1 className="logo">R&amp;SH</h1>
+        <p className="tag">Everyday Essentials, Elevated.</p>
+      </header>
+      <section className="section">
+        <h2 className="title">NEW COLLECTION</h2>
+        <p className="sub">Discover the latest additions to the R&amp;SH collection.</p>
+        {state === 'loading' && <p className="msg">Loading…</p>}
+        {state === 'error' && <p className="msg">Could not load products.</p>}
+        <div className="grid">
+          {products.map((p) => (
+            <article className="card" key={p.id}>
+              <div className="tile">
+                {imageOf(p) ? <img src={imageOf(p)!} alt={p.name} loading="lazy" /> : <span className="noimg">R&amp;SH</span>}
+              </div>
+              <h3>{p.name}</h3>
+              <p className="price">${Number(p.base_price).toFixed(2)}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
   )
 }
 

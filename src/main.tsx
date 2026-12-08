@@ -36,7 +36,7 @@ function Home() {
 
   const imageOf = (p: Product) => {
     const img = p.product_images.find((i) => i.kind === 'primary') ?? p.product_images[0]
-    return img ? `${import.meta.env.BASE_URL}${img.url}` : null
+    return img ? `${import.meta.env.BASE_URL}${img.url}?v=2` : null
   }
 
   return (

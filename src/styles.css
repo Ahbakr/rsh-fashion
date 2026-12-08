@@ -1,0 +1,17 @@
+:root {
+  --emerald: #064b3c;
+  --ivory: #f5efe3;
+  --gold: #c9b07a;
+  --charcoal: #292b28;
+  --logo-font: 'Cinzel', serif;
+  --heading-font: 'Playfair Display', serif;
+  --body-font: 'Inter', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--ivory); color: var(--charcoal); font-family: var(--body-font); }
+.home { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
+.logo { font-family: var(--logo-font); font-weight: 600; font-size: 72px; color: var(--emerald); line-height: 1; }
+.tag { font-family: var(--heading-font); font-style: italic; font-size: 22px; color: var(--emerald); }
+.status { margin-top: 18px; padding: 6px 16px; border-radius: 20px; font-size: 14px; border: 1px solid var(--gold); }
+.status.connected { background: var(--emerald); color: #fff; }
+.status.error { background: #b3263e; color: #fff; }

@@ -44,6 +44,11 @@ const CART = 'rsh_cart'
 const WISH = 'rsh_wish'
 const read = <T,>(k: string): T[] => { try { return JSON.parse(localStorage.getItem(k) || '[]') } catch { return [] } }
 export const getCart = () => read<CartItem>(CART)
+export const saveCart = (items: CartItem[]) => {
+  localStorage.setItem(CART, JSON.stringify(items))
+  window.dispatchEvent(new Event('rsh-cart'))
+}
+export const clearCart = () => saveCart([])
 export const cartCount = () => getCart().reduce((s, i) => s + i.qty, 0)
 export const addToCart = (item: CartItem) => {
   const c = getCart()
@@ -101,7 +106,7 @@ export function Header() {
         <button aria-label="Search">⌕</button>
         <button aria-label="Account">♙</button>
         <button aria-label="Wishlist">♡</button>
-        <button aria-label="Bag">⛉{count > 0 && <span className="badge">{count}</span>}</button>
+        <Link className="bagbtn" to="/cart" aria-label="Bag">⛉{count > 0 && <span className="badge">{count}</span>}</Link>
         <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}>☰</button>
       </div>
     </header>

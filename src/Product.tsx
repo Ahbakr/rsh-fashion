@@ -87,7 +87,7 @@ export default function ProductPage() {
             <button className="btn gold wide" disabled={!anyStock} onClick={add}>{anyStock ? 'ADD TO BAG' : 'OUT OF STOCK'}</button>
             <button className={wished ? 'heartbtn big on' : 'heartbtn big'} aria-label="Wishlist" onClick={toggle}>{wished ? '♥' : '♡'}</button>
           </div>
-          {msg && <p className="note">{msg}</p>}
+          {msg && <p className="note">{msg}{msg === 'Added to your bag.' && <> <Link to="/cart">View bag →</Link></>}</p>}
           <ul className="facts">
             <li>Shipping calculated at checkout.</li>
             <li>See our <Link to="/page/returns-policy">Returns Policy</Link> and <Link to="/page/exchange-policy">Exchange Policy</Link>.</li>

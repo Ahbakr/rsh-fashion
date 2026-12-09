@@ -6,6 +6,9 @@ import Home from './Home'
 import Shop from './Shop'
 import ProductPage from './Product'
 import { ComingSoon } from './lib'
+import Cart from './Cart'
+import Checkout from './Checkout'
+import Order from './Order'
 
 function ScrollTop() {
   const { pathname } = useLocation()
@@ -23,6 +26,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/category/:slug" element={<Shop />} />
         <Route path="/new-collection" element={<Shop mode="new" />} />
         <Route path="/product/:slug" element={<ProductPage />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/order-confirmation" element={<Order />} />
         <Route path="/page/:slug" element={<ComingSoon />} />
         <Route path="*" element={<ComingSoon />} />
       </Routes>

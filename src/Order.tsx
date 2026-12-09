@@ -1,0 +1,32 @@
+import { Link } from 'react-router-dom'
+import { Layout, money } from './lib'
+
+export default function Order() {
+  let o: { order_number: string; subtotal: number; shipping: number; total: number; email: string; name: string } | null = null
+  try { o = JSON.parse(sessionStorage.getItem('rsh_last_order') || 'null') } catch { o = null }
+  return (
+    <Layout>
+      <section className="section narrow">
+        {o ? (
+          <div className="center">
+            <h2 className="title">THANK YOU{o.name ? `, ${o.name.split(' ')[0].toUpperCase()}` : ''}</h2>
+            <p className="sub">Your order has been placed.</p>
+            <div className="summary left">
+              <div className="row"><span>Order number</span><strong>{o.order_number}</strong></div>
+              <div className="row"><span>Subtotal</span><span>{money(o.subtotal)}</span></div>
+              <div className="row"><span>Shipping</span><span>{money(o.shipping)}</span></div>
+              <div className="row total"><span>Total</span><strong>{money(o.total)}</strong></div>
+              <p className="small">Payment: Cash on Delivery. Please keep your order number for reference.</p>
+            </div>
+            <Link className="btn outline" to="/shop">CONTINUE SHOPPING</Link>
+          </div>
+        ) : (
+          <div className="center">
+            <p className="sub">No recent order found.</p>
+            <Link className="btn outline" to="/shop">SHOP ALL</Link>
+          </div>
+        )}
+      </section>
+    </Layout>
+  )
+}

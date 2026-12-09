@@ -1,0 +1,182 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { createClient } from '@supabase/supabase-js'
+
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
+export const supabase = url && key ? createClient(url, key) : null
+export const BASE = import.meta.env.BASE_URL
+
+export type Img = { url: string; kind: string; sort_order: number }
+export type Variant = { id?: string; size: string | null; color?: string | null; stock: number; is_active?: boolean; price_override?: number | null }
+export type Product = {
+  id: string
+  name: string
+  slug: string
+  base_price: number
+  description?: string | null
+  composition?: string
+  category_id?: string | null
+  is_new_collection?: boolean
+  sort_order?: number
+  created_at?: string
+  categories?: { name: string; slug: string } | null
+  product_images: Img[]
+  product_variants: Variant[]
+}
+
+export const SIZES = ['XS', 'S', 'M', 'L', 'XL']
+export const money = (n: number) => `$${Number(n).toFixed(2)}`
+export const imgUrl = (u: string) => `${BASE}${u}?v=2`
+export const sortedImages = (p: Product) => {
+  const rank: Record<string, number> = { primary: 0, hover: 1, gallery: 2, mobile: 3 }
+  return [...p.product_images].sort((a, b) => (rank[a.kind] ?? 9) - (rank[b.kind] ?? 9) || a.sort_order - b.sort_order)
+}
+export const mainImage = (p: Product) => sortedImages(p).find((i) => i.kind === 'primary') ?? sortedImages(p)[0]
+export const hoverImage = (p: Product) => p.product_images.find((i) => i.kind === 'hover')
+
+export const PRODUCT_SELECT =
+  '*, categories(name,slug), product_images(url,kind,sort_order), product_variants(id,size,color,stock,is_active,price_override)'
+
+/* ---------- cart + wishlist (browser storage for now) ---------- */
+export type CartItem = { slug: string; name: string; price: number; size: string; qty: number; image: string | null }
+const CART = 'rsh_cart'
+const WISH = 'rsh_wish'
+const read = <T,>(k: string): T[] => { try { return JSON.parse(localStorage.getItem(k) || '[]') } catch { return [] } }
+export const getCart = () => read<CartItem>(CART)
+export const cartCount = () => getCart().reduce((s, i) => s + i.qty, 0)
+export const addToCart = (item: CartItem) => {
+  const c = getCart()
+  const f = c.find((x) => x.slug === item.slug && x.size === item.size)
+  if (f) f.qty += item.qty
+  else c.push(item)
+  localStorage.setItem(CART, JSON.stringify(c))
+  window.dispatchEvent(new Event('rsh-cart'))
+}
+export function useWish(slug: string) {
+  const [on, setOn] = useState(read<string>(WISH).includes(slug))
+  const toggle = () => {
+    const w = read<string>(WISH)
+    const n = w.includes(slug) ? w.filter((s) => s !== slug) : [...w, slug]
+    localStorage.setItem(WISH, JSON.stringify(n))
+    setOn(n.includes(slug))
+  }
+  return [on, toggle] as const
+}
+
+/* ---------- navigation ---------- */
+const slugify = (s: string) => s.toLowerCase().replace(/&/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '')
+const FIXED: Record<string, string> = {
+  'Shop All': '/shop', Underwear: '/category/underwear', Bras: '/category/bras', Tops: '/category/tops',
+  Robes: '/category/robes', 'Matching Sets': '/category/matching-sets', Sleepwear: '/category/sleepwear',
+  Loungewear: '/category/loungewear', 'New Collection': '/new-collection',
+}
+export const pathFor = (label: string) => FIXED[label] ?? `/page/${slugify(label)}`
+
+const NAV = ['Shop All', 'Underwear', 'Bras', 'Tops', 'Robes', 'Matching Sets', 'Sleepwear', 'Loungewear', 'New Collection', 'Signature Prints', 'About R&SH']
+const FOOTER: { title: string; items: string[] }[] = [
+  { title: 'SHOP', items: ['Shop All', 'Underwear', 'Bras', 'Tops', 'Robes', 'Matching Sets', 'Sleepwear', 'Loungewear', 'New Collection', 'Signature Prints'] },
+  { title: 'CUSTOMER CARE', items: ['Contact Us', 'FAQ', 'Shipping & Delivery', 'Returns Policy', 'Exchange Policy', 'Size Guide', 'Order Tracking'] },
+  { title: 'COMPANY', items: ['About R&SH', 'Our Fabric', 'Our Story', 'Privacy Policy', 'Terms & Conditions', 'Sitemap'] },
+  { title: 'CONNECT WITH US', items: ['Instagram', 'Facebook', 'Pinterest', 'TikTok'] },
+]
+
+export function Header() {
+  const [open, setOpen] = useState(false)
+  const [count, setCount] = useState(cartCount())
+  useEffect(() => {
+    const f = () => setCount(cartCount())
+    window.addEventListener('rsh-cart', f)
+    return () => window.removeEventListener('rsh-cart', f)
+  }, [])
+  return (
+    <header className="header">
+      <Link className="logo" to="/">R&amp;SH</Link>
+      <nav className={open ? 'nav open' : 'nav'}>
+        {NAV.map((l) => (
+          <Link key={l} to={pathFor(l)} onClick={() => setOpen(false)}>{l}</Link>
+        ))}
+      </nav>
+      <div className="icons">
+        <button aria-label="Search">⌕</button>
+        <button aria-label="Account">♙</button>
+        <button aria-label="Wishlist">♡</button>
+        <button aria-label="Bag">⛉{count > 0 && <span className="badge">{count}</span>}</button>
+        <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}>☰</button>
+      </div>
+    </header>
+  )
+}
+
+export function Footer() {
+  return (
+    <footer className="footer">
+      <div className="fgrid">
+        <div className="fbrand">
+          <span className="logo light">R&amp;SH</span>
+          <p className="ffash">R&amp;SH Fashion</p>
+          <p>Everyday Essentials, Elevated.</p>
+        </div>
+        {FOOTER.map((c) => (
+          <div key={c.title}>
+            <h4>{c.title}</h4>
+            <ul>
+              {c.items.map((i) => (
+                <li key={i}>{c.title === 'CONNECT WITH US' ? i : <Link to={pathFor(i)}>{i}</Link>}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="copy">© 2026 R&amp;SH for Supplies and Trading LLC. All rights reserved.</div>
+    </footer>
+  )
+}
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <div className="announce">Shipping calculated at checkout.</div>
+      <Header />
+      {children}
+      <Footer />
+    </>
+  )
+}
+
+export function ProductCard({ p }: { p: Product }) {
+  const [wished, toggle] = useWish(p.slug)
+  const main = mainImage(p)
+  const alt = hoverImage(p)
+  return (
+    <article className="card">
+      <div className="tilewrap">
+        <Link to={`/product/${p.slug}`}>
+          <div className="tile">
+            {main ? <img className="main" src={imgUrl(main.url)} alt={p.name} loading="lazy" /> : <span className="noimg">R&amp;SH</span>}
+            {alt && <img className="alt" src={imgUrl(alt.url)} alt="" loading="lazy" />}
+          </div>
+        </Link>
+        <button className={wished ? 'heartbtn on' : 'heartbtn'} aria-label="Wishlist" onClick={toggle}>{wished ? '♥' : '♡'}</button>
+      </div>
+      <Link to={`/product/${p.slug}`}>
+        <h3>{p.name}</h3>
+        <p className="price">{money(p.base_price)}</p>
+      </Link>
+    </article>
+  )
+}
+
+export function ComingSoon() {
+  const { slug } = useParams()
+  const title = (slug ?? 'This page').replace(/-/g, ' ').toUpperCase()
+  return (
+    <Layout>
+      <section className="section narrow">
+        <h2 className="title">{title}</h2>
+        <p className="sub">This page is coming soon.</p>
+        <div className="center"><Link className="btn outline" to="/shop">SHOP ALL</Link></div>
+      </section>
+    </Layout>
+  )
+}

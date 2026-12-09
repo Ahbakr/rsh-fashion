@@ -2,19 +2,29 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { addToCart, imgUrl, Layout, money, ProductCard, PRODUCT_SELECT, SIZES, sortedImages, supabase, useWish, type Product } from './lib'
 
+type ColorRow = { name: string; hex: string }
+
 export default function ProductPage() {
   const { slug } = useParams()
   const [p, setP] = useState<Product | null>(null)
   const [related, setRelated] = useState<Product[]>([])
+  const [colors, setColors] = useState<ColorRow[]>([])
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
   const [idx, setIdx] = useState(0)
   const [size, setSize] = useState('')
+  const [color, setColor] = useState('')
   const [qty, setQty] = useState(1)
   const [msg, setMsg] = useState('')
 
   useEffect(() => {
+    if (!supabase) return
+    supabase.from('colors').select('name,hex').eq('is_active', true).order('sort_order')
+      .then(({ data }) => setColors((data ?? []) as ColorRow[]))
+  }, [])
+
+  useEffect(() => {
     if (!supabase || !slug) { setState('missing'); return }
-    setState('loading'); setIdx(0); setSize(''); setQty(1); setMsg('')
+    setState('loading'); setIdx(0); setSize(''); setColor(''); setQty(1); setMsg('')
     supabase.from('products').select(PRODUCT_SELECT).eq('slug', slug).eq('is_active', true).maybeSingle()
       .then(async ({ data }) => {
         if (!data) { setState('missing'); return }
@@ -38,13 +48,19 @@ export default function ProductPage() {
   const images = sortedImages(p)
   const variants = p.product_variants.filter((v) => v.is_active !== false)
   const sizes = SIZES.filter((s) => variants.some((v) => v.size === s))
-  const stockOf = (s: string) => variants.filter((v) => v.size === s).reduce((t, v) => t + v.stock, 0)
+  const names = Array.from(new Set(variants.map((v) => v.color).filter((c): c is string => !!c)))
+    .sort((a, b) => colors.findIndex((c) => c.name === a) - colors.findIndex((c) => c.name === b))
+  const hasColors = names.length > 0
+  const hexOf = (n: string) => colors.find((c) => c.name === n)?.hex ?? '#cccccc'
+  const colorInStock = (n: string) => variants.some((v) => v.color === n && v.stock > 0)
+  const stockOf = (s: string) => variants.filter((v) => v.size === s && (!color || v.color === color)).reduce((t, v) => t + v.stock, 0)
   const anyStock = variants.some((v) => v.stock > 0)
 
   const add = () => {
+    if (hasColors && !color) { setMsg('Please select a color.'); return }
     if (!size) { setMsg('Please select a size.'); return }
-    if (stockOf(size) <= 0) { setMsg('This size is out of stock.'); return }
-    addToCart({ slug: p.slug, name: p.name, price: Number(p.base_price), size, qty, image: images[0]?.url ?? null })
+    if (stockOf(size) <= 0) { setMsg('This option is out of stock.'); return }
+    addToCart({ slug: p.slug, name: p.name, price: Number(p.base_price), size, color: color || null, qty, image: images[0]?.url ?? null })
     setMsg('Added to your bag.')
   }
 
@@ -73,6 +89,24 @@ export default function ProductPage() {
           <p className={anyStock ? 'stock in' : 'stock out'}>{anyStock ? 'In stock' : 'Currently out of stock'}</p>
           {p.description && <p className="desc">{p.description}</p>}
           <p className="comp"><strong>Fabric:</strong> {p.composition}</p>
+          {hasColors && (
+            <div className="colors">
+              <span className="lbl">Color{color ? `: ${color}` : ''}</span>
+              <div className="swatches">
+                {names.map((n) => (
+                  <button
+                    key={n}
+                    title={n}
+                    aria-label={n}
+                    disabled={!colorInStock(n)}
+                    className={color === n ? 'swatch on' : 'swatch'}
+                    style={{ background: hexOf(n) }}
+                    onClick={() => { setColor(n); setSize(''); setMsg('') }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
           <div className="sizes">
             <span>Size</span>
             {sizes.map((s) => (

@@ -39,7 +39,7 @@ export const PRODUCT_SELECT =
   '*, categories(name,slug), product_images(url,kind,sort_order), product_variants(id,size,color,stock,is_active,price_override)'
 
 /* ---------- cart + wishlist (browser storage for now) ---------- */
-export type CartItem = { slug: string; name: string; price: number; size: string; qty: number; image: string | null }
+export type CartItem = { slug: string; name: string; price: number; size: string; color: string | null; qty: number; image: string | null }
 const CART = 'rsh_cart'
 const WISH = 'rsh_wish'
 const read = <T,>(k: string): T[] => { try { return JSON.parse(localStorage.getItem(k) || '[]') } catch { return [] } }
@@ -52,7 +52,7 @@ export const clearCart = () => saveCart([])
 export const cartCount = () => getCart().reduce((s, i) => s + i.qty, 0)
 export const addToCart = (item: CartItem) => {
   const c = getCart()
-  const f = c.find((x) => x.slug === item.slug && x.size === item.size)
+  const f = c.find((x) => x.slug === item.slug && x.size === item.size && (x.color ?? null) === (item.color ?? null))
   if (f) f.qty += item.qty
   else c.push(item)
   localStorage.setItem(CART, JSON.stringify(c))

@@ -147,3 +147,11 @@ button { font: inherit; cursor: pointer; }
 .opt span { flex: 1; }
 .error { color: #b3263e; font-weight: 500; }
 @media (max-width: 900px) { .co { grid-template-columns: 1fr; } .line { grid-template-columns: 64px 1fr; } .line .qty, .ltotal { grid-column: 2; justify-self: start; } .two { grid-template-columns: 1fr 1fr; } .two input:first-child { grid-column: 1 / -1; } }
+.colors { margin: 18px 0 4px; }
+.lbl { font-weight: 600; display: block; margin-bottom: 8px; }
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #bbb; padding: 0; }
+.swatch.on { box-shadow: 0 0 0 2px var(--emerald); }
+.swatch:disabled { opacity: .3; cursor: not-allowed; }
+.opt.off { opacity: .55; }
+.opt em { font-size: 12px; color: #777; }

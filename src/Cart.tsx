@@ -22,12 +22,13 @@ export default function Cart() {
           <>
             <div className="lines">
               {items.map((it, i) => (
-                <div className="line" key={`${it.slug}-${it.size}`}>
+                <div className="line" key={`${it.slug}-${it.size}-${it.color ?? ''}`}>
                   <Link to={`/product/${it.slug}`} className="lthumb">
                     {it.image ? <img src={imgUrl(it.image)} alt={it.name} /> : <span className="noimg">R&amp;SH</span>}
                   </Link>
                   <div className="linfo">
                     <Link to={`/product/${it.slug}`}><strong>{it.name}</strong></Link>
+                    {it.color && <span>Color: {it.color}</span>}
                     <span>Size: {it.size}</span>
                     <span>{money(it.price)}</span>
                     <button className="linkbtn" onClick={() => remove(i)}>Remove</button>

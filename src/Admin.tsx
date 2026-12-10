@@ -115,7 +115,166 @@ function Orders() {
 
 /* ---------------- Products + stock ---------------- */
 type AVariant = { id: string; size: string | null; color: string | null; stock: number; sku: string | null }
-type AProduct = Product & { product_variants: AVariant[] }
+type AImg = { id: string; url: string; kind: string; sort_order: number }
+type AProduct = Product & { product_images: AImg[]; product_variants: AVariant[] }
+
+const IMG_KINDS = ['primary', 'hover', 'gallery', 'mobile']
+const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+async function shrink(file: File, max = 1400): Promise<Blob> {
+  const bmp = await createImageBitmap(file)
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height))
+  const c = document.createElement('canvas')
+  c.width = Math.round(bmp.width * scale)
+  c.height = Math.round(bmp.height * scale)
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height)
+  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('resize failed'))), 'image/jpeg', 0.85))
+}
+
+function ImagePanel({ p }: { p: AProduct }) {
+  const [imgs, setImgs] = useState<AImg[]>([...p.product_images].sort((a, b) => a.sort_order - b.sort_order))
+  const [kind, setKind] = useState('primary')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+
+  const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file || !supabase) return
+    setBusy(true); setMsg('')
+    try {
+      const blob = await shrink(file)
+      const path = `${p.id}/${Date.now()}.jpg`
+      const up = await supabase.storage.from('product-images').upload(path, blob, { contentType: 'image/jpeg' })
+      if (up.error) throw up.error
+      const url = supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl
+      const row = await supabase.from('product_images')
+        .insert({ product_id: p.id, url, kind, alt: p.name, sort_order: imgs.length })
+        .select('id,url,kind,sort_order').single()
+      if (row.error) throw row.error
+      setImgs([...imgs, row.data as AImg])
+      setMsg('Uploaded ✔')
+    } catch {
+      setMsg('Upload failed. Make sure the Step 11 SQL was run and you are signed in.')
+    }
+    setBusy(false)
+  }
+
+  const changeKind = async (im: AImg, k: string) => {
+    if (!supabase) return
+    const { error } = await supabase.from('product_images').update({ kind: k }).eq('id', im.id)
+    if (error) { setMsg('Could not change the image type.'); return }
+    setImgs(imgs.map((x) => (x.id === im.id ? { ...x, kind: k } : x)))
+  }
+
+  const remove = async (im: AImg) => {
+    if (!supabase || !confirm('Delete this image?')) return
+    const { error } = await supabase.from('product_images').delete().eq('id', im.id)
+    if (error) { setMsg('Could not delete the image.'); return }
+    const path = im.url.split('/product-images/')[1]
+    if (path) await supabase.storage.from('product-images').remove([path])
+    setImgs(imgs.filter((x) => x.id !== im.id))
+  }
+
+  return (
+    <div className="adm-imgs">
+      <strong>Images</strong>
+      <div className="adm-imggrid">
+        {imgs.map((im) => (
+          <div className="adm-img" key={im.id}>
+            <img src={imgUrl(im.url)} alt="" />
+            <select value={im.kind} onChange={(e) => changeKind(im, e.target.value)}>
+              {IMG_KINDS.map((k) => <option key={k}>{k}</option>)}
+            </select>
+            <button className="linkbtn" onClick={() => remove(im)}>Delete</button>
+          </div>
+        ))}
+      </div>
+      <div className="adm-inline">
+        <select value={kind} onChange={(e) => setKind(e.target.value)}>
+          {IMG_KINDS.map((k) => <option key={k}>{k}</option>)}
+        </select>
+        <input type="file" accept="image/*" disabled={busy} onChange={upload} />
+        <span className="small">{busy ? 'Uploading…' : msg}</span>
+      </div>
+      <p className="small">primary = main photo. hover = model photo shown on hover. gallery = extra photos.</p>
+    </div>
+  )
+}
+
+function AddProduct({ onCreated }: { onCreated: () => void }) {
+  const [open, setOpen] = useState(false)
+  const [name, setName] = useState('')
+  const [price, setPrice] = useState('')
+  const [cat, setCat] = useState('')
+  const [cats, setCats] = useState<{ id: string; name: string }[]>([])
+  const [colors, setColors] = useState<{ name: string }[]>([])
+  const [sizes, setSizes] = useState<string[]>(['XS', 'S', 'M', 'L', 'XL'])
+  const [chosen, setChosen] = useState<string[]>([])
+  const [msg, setMsg] = useState('')
+
+  useEffect(() => {
+    if (!open || !supabase) return
+    supabase.from('categories').select('id,name').order('sort_order').then(({ data }) => setCats((data ?? []) as { id: string; name: string }[]))
+    supabase.from('colors').select('name').order('sort_order').then(({ data }) => setColors((data ?? []) as { name: string }[]))
+  }, [open])
+
+  const toggle = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
+
+  const create = async () => {
+    if (!supabase) return
+    const n = Number(price)
+    if (!name.trim() || isNaN(n) || n < 0 || sizes.length === 0) { setMsg('Enter a name, a price and at least one size.'); return }
+    setMsg('Creating…')
+    let slug = slugOf(name)
+    let res = await supabase.from('products').insert({ name: name.trim(), slug, base_price: n, category_id: cat || null, is_active: false, sort_order: 100 }).select('id').single()
+    if (res.error) {
+      slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`
+      res = await supabase.from('products').insert({ name: name.trim(), slug, base_price: n, category_id: cat || null, is_active: false, sort_order: 100 }).select('id').single()
+    }
+    if (res.error || !res.data) { setMsg('Could not create the product.'); return }
+    const pid = (res.data as { id: string }).id
+    const colorList: (string | null)[] = chosen.length ? chosen : [null]
+    const rows = sizes.flatMap((s) => colorList.map((c) => ({
+      product_id: pid, size: s, color: c, stock: 0,
+      sku: `${slug.toUpperCase()}-${s}${c ? '-' + c.toUpperCase().replace(/\s+/g, '') : ''}`,
+    })))
+    const v = await supabase.from('product_variants').insert(rows)
+    if (v.error) { setMsg('Product created, but sizes/colors failed. Add them in Table Editor.'); onCreated(); return }
+    setName(''); setPrice(''); setCat(''); setChosen([]); setMsg('Created ✔ It is hidden until you tick Visible. Add images and stock below.')
+    onCreated()
+  }
+
+  if (!open) return <button className="btn gold" style={{ marginBottom: 16 }} onClick={() => setOpen(true)}>+ ADD PRODUCT</button>
+  return (
+    <div className="adm-card">
+      <h3>New product</h3>
+      <div className="adm-fields">
+        <input placeholder="Product name" value={name} onChange={(e) => setName(e.target.value)} />
+        <div className="adm-inline">
+          <label>Price $ <input type="number" step="0.01" min="0" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
+          <label>Category <select value={cat} onChange={(e) => setCat(e.target.value)}>
+            <option value="">—</option>
+            {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select></label>
+        </div>
+        <div className="adm-inline"><strong>Sizes:</strong>
+          {['XS', 'S', 'M', 'L', 'XL'].map((s) => <label key={s}><input type="checkbox" checked={sizes.includes(s)} onChange={() => toggle(sizes, setSizes, s)} /> {s}</label>)}
+        </div>
+        {colors.length > 0 && (
+          <div className="adm-inline"><strong>Colors:</strong>
+            {colors.map((c) => <label key={c.name}><input type="checkbox" checked={chosen.includes(c.name)} onChange={() => toggle(chosen, setChosen, c.name)} /> {c.name}</label>)}
+          </div>
+        )}
+      </div>
+      <div className="adm-save">
+        <button className="btn gold" onClick={create}>CREATE</button>
+        <button className="btn outline" onClick={() => setOpen(false)}>CLOSE</button>
+        <span className="small">{msg}</span>
+      </div>
+    </div>
+  )
+}
 
 function ProductEditor({ p, onSaved }: { p: AProduct; onSaved: () => void }) {
   const [name, setName] = useState(p.name)
@@ -160,6 +319,7 @@ function ProductEditor({ p, onSaved }: { p: AProduct; onSaved: () => void }) {
           <textarea rows={2} placeholder="Description" value={desc} onChange={(e) => setDesc(e.target.value)} />
         </div>
       </div>
+      <ImagePanel p={p} />
       <table className="adm-stock">
         <thead><tr><th>Color</th><th>Size</th><th>SKU</th><th>Stock</th></tr></thead>
         <tbody>
@@ -184,7 +344,7 @@ function Products() {
   const [msg, setMsg] = useState('Loading…')
   const load = () => {
     if (!supabase) return
-    supabase.from('products').select('*, product_images(url,kind,sort_order), product_variants(id,size,color,stock,sku)').order('sort_order')
+    supabase.from('products').select('*, product_images(id,url,kind,sort_order), product_variants(id,size,color,stock,sku)').order('sort_order')
       .then(({ data, error }) => {
         if (error) { setMsg('Could not load products.'); return }
         setList((data ?? []) as unknown as AProduct[])
@@ -195,6 +355,7 @@ function Products() {
   return (
     <div>
       <h2>Products &amp; stock</h2>
+      <AddProduct onCreated={load} />
       {msg && <p className="small">{msg}</p>}
       {list.map((p) => <ProductEditor key={p.id} p={p} onSaved={() => undefined} />)}
     </div>

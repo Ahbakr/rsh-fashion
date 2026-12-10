@@ -180,3 +180,9 @@ button { font: inherit; cursor: pointer; }
 .adm-inline input[type=number] { width: 90px; padding: 6px; }
 .adm-stock input { width: 80px; padding: 6px; }
 .adm-save { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+.adm-imgs { margin-top: 12px; border-top: 1px solid #eee; padding-top: 10px; font-size: 14px; }
+.adm-imggrid { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+.adm-img { width: 96px; display: flex; flex-direction: column; gap: 4px; }
+.adm-img img { width: 96px; aspect-ratio: 3/4; object-fit: cover; border-radius: 8px; background: #efe5d2; }
+.adm-img select { padding: 4px; font-size: 12px; }
+.adm-inline select { padding: 6px; border: 1px solid var(--gold); border-radius: 8px; background: #fff; }

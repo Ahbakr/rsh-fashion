@@ -27,7 +27,7 @@ export type Product = {
 
 export const SIZES = ['XS', 'S', 'M', 'L', 'XL']
 export const money = (n: number) => `$${Number(n).toFixed(2)}`
-export const imgUrl = (u: string) => `${BASE}${u}?v=2`
+export const imgUrl = (u: string) => (u.startsWith('http') ? u : `${BASE}${u}?v=2`)
 export const sortedImages = (p: Product) => {
   const rank: Record<string, number> = { primary: 0, hover: 1, gallery: 2, mobile: 3 }
   return [...p.product_images].sort((a, b) => (rank[a.kind] ?? 9) - (rank[b.kind] ?? 9) || a.sort_order - b.sort_order)

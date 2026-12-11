@@ -8,6 +8,7 @@ import ProductPage from './Product'
 import { ComingSoon, supabase } from './lib'
 import Account from './Account'
 import TrackOrder from './TrackOrder'
+import Search from './Search'
 import Cart from './Cart'
 import Checkout from './Checkout'
 import Order from './Order'
@@ -48,6 +49,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/product/:slug" element={<ProductPage />} />
         <Route path="/unsubscribe/:token" element={<Unsubscribe />} />
         <Route path="/account" element={<Account />} />
+        <Route path="/search" element={<Search />} />
         <Route path="/track-order" element={<TrackOrder />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/cart" element={<Cart />} />

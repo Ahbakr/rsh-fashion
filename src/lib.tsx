@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { createClient } from '@supabase/supabase-js'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -18,6 +18,7 @@ export type Product = {
   composition?: string
   category_id?: string | null
   is_new_collection?: boolean
+  is_featured?: boolean
   sort_order?: number
   created_at?: string
   categories?: { name: string; slug: string } | null
@@ -86,15 +87,78 @@ const FOOTER: { title: string; items: string[] }[] = [
   { title: 'CONNECT WITH US', items: ['Instagram', 'Facebook', 'Pinterest', 'TikTok'] },
 ]
 
+export function searchProducts(list: Product[], q: string) {
+  const words = q.toLowerCase().split(' ').map((w) => w.trim()).filter(Boolean)
+  return list.filter((p) => {
+    const hay = [p.name, p.description ?? '', p.categories?.name ?? '', p.is_new_collection ? 'new collection' : '', ...p.product_variants.map((v) => v.color ?? '')].join(' ').toLowerCase()
+    return words.every((w) => hay.includes(w))
+  })
+}
+
+function SearchBox({ onClose }: { onClose: () => void }) {
+  const nav = useNavigate()
+  const [q, setQ] = useState('')
+  const [all, setAll] = useState<Product[]>([])
+  useEffect(() => {
+    if (!supabase) return
+    supabase.from('products').select(PRODUCT_SELECT).eq('is_active', true)
+      .then(({ data }) => setAll((data ?? []) as unknown as Product[]))
+  }, [])
+  const found = q.trim().length >= 2 ? searchProducts(all, q) : []
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (q.trim()) { nav(`/search?q=${encodeURIComponent(q.trim())}`); onClose() }
+  }
+  return (
+    <div className="searchov" onClick={onClose}>
+      <div className="searchbox" onClick={(e) => e.stopPropagation()}>
+        <form onSubmit={submit}>
+          <input autoFocus placeholder="Search products, categories, colors…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <button className="btn gold">SEARCH</button>
+          <button type="button" className="closebtn" onClick={onClose} aria-label="Close">✕</button>
+        </form>
+        {q.trim().length >= 2 && found.length === 0 && <p className="small">No products found.</p>}
+        {found.slice(0, 6).map((p) => {
+          const im = mainImage(p)
+          return (
+            <Link key={p.id} to={`/product/${p.slug}`} className="sres" onClick={onClose}>
+              <span className="sthumb">{im ? <img src={imgUrl(im.url)} alt="" /> : null}</span>
+              <span className="sname">{p.name}</span>
+              <span>{money(p.base_price)}</span>
+            </Link>
+          )
+        })}
+        {found.length > 6 && <p className="small">Press SEARCH to see all {found.length} results.</p>}
+      </div>
+    </div>
+  )
+}
+
+export function Carousel({ products }: { products: Product[] }) {
+  const track = useRef<HTMLDivElement>(null)
+  const scroll = (dir: number) => track.current?.scrollBy({ left: dir * 300, behavior: 'smooth' })
+  return (
+    <div className="carousel">
+      <button className="arrow" aria-label="Previous" onClick={() => scroll(-1)}>‹</button>
+      <div className="track" ref={track}>
+        {products.map((p) => <ProductCard key={p.id} p={p} />)}
+      </div>
+      <button className="arrow" aria-label="Next" onClick={() => scroll(1)}>›</button>
+    </div>
+  )
+}
+
 export function Header() {
   const [open, setOpen] = useState(false)
   const [count, setCount] = useState(cartCount())
+  const [searching, setSearching] = useState(false)
   useEffect(() => {
     const f = () => setCount(cartCount())
     window.addEventListener('rsh-cart', f)
     return () => window.removeEventListener('rsh-cart', f)
   }, [])
   return (
+    <>
     <header className="header">
       <Link className="logo" to="/">R&amp;SH</Link>
       <nav className={open ? 'nav open' : 'nav'}>
@@ -103,13 +167,15 @@ export function Header() {
         ))}
       </nav>
       <div className="icons">
-        <button aria-label="Search">⌕</button>
+        <button aria-label="Search" onClick={() => setSearching(true)}>⌕</button>
         <Link className="bagbtn" to="/account" aria-label="Account">♙</Link>
         <button aria-label="Wishlist">♡</button>
         <Link className="bagbtn" to="/cart" aria-label="Bag">⛉{count > 0 && <span className="badge">{count}</span>}</Link>
         <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}>☰</button>
       </div>
     </header>
+    {searching && <SearchBox onClose={() => setSearching(false)} />}
+    </>
   )
 }
 

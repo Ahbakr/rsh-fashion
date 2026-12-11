@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import Subscribers from './AdminNewsletter'
+import AdminPages from './AdminPages'
 import { imgUrl, mainImage, money, supabase, type Product } from './lib'
 
 const STAFF = ['owner', 'super_admin', 'store_manager', 'marketing_manager', 'content_editor']
@@ -368,7 +369,7 @@ export default function Admin() {
   const [session, setSession] = useState<Session | null>(null)
   const [ready, setReady] = useState(false)
   const [role, setRole] = useState<string | null>(null)
-  const [tab, setTab] = useState<'orders' | 'products' | 'newsletter'>('orders')
+  const [tab, setTab] = useState<'orders' | 'products' | 'newsletter' | 'pages'>('orders')
 
   useEffect(() => {
     if (!supabase) { setReady(true); return }
@@ -405,11 +406,12 @@ export default function Admin() {
         <button className={tab === 'orders' ? 'on' : ''} onClick={() => setTab('orders')}>Orders</button>
         <button className={tab === 'products' ? 'on' : ''} onClick={() => setTab('products')}>Products &amp; stock</button>
         <button className={tab === 'newsletter' ? 'on' : ''} onClick={() => setTab('newsletter')}>Newsletter</button>
+        <button className={tab === 'pages' ? 'on' : ''} onClick={() => setTab('pages')}>Pages &amp; sections</button>
         <span className="sp" />
         <Link to="/">View site</Link>
         <button onClick={signOut}>Sign out</button>
       </div>
-      <div className="adm-wrap">{tab === 'orders' ? <Orders /> : tab === 'products' ? <Products /> : <Subscribers />}</div>
+      <div className="adm-wrap">{tab === 'orders' ? <Orders /> : tab === 'products' ? <Products /> : tab === 'pages' ? <AdminPages /> : <Subscribers />}</div>
     </div>
   )
 }

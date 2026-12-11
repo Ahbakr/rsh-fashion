@@ -148,10 +148,28 @@ export function Carousel({ products }: { products: Product[] }) {
   )
 }
 
+type NavPage = { slug: string; title: string; nav_label: string | null; show_in_nav: boolean; show_in_footer: boolean }
+let navPagesPromise: Promise<NavPage[]> | null = null
+function useNavPages() {
+  const [pages, setPages] = useState<NavPage[]>([])
+  useEffect(() => {
+    if (!supabase) return
+    if (!navPagesPromise) {
+      navPagesPromise = Promise.resolve(
+        supabase.from('pages').select('slug,title,nav_label,show_in_nav,show_in_footer')
+          .eq('is_published', true).or('show_in_nav.eq.true,show_in_footer.eq.true').order('sort_order'),
+      ).then(({ data }) => (data ?? []) as NavPage[])
+    }
+    navPagesPromise.then(setPages)
+  }, [])
+  return pages
+}
+
 export function Header() {
   const [open, setOpen] = useState(false)
   const [count, setCount] = useState(cartCount())
   const [searching, setSearching] = useState(false)
+  const navPages = useNavPages()
   useEffect(() => {
     const f = () => setCount(cartCount())
     window.addEventListener('rsh-cart', f)
@@ -164,6 +182,9 @@ export function Header() {
       <nav className={open ? 'nav open' : 'nav'}>
         {NAV.map((l) => (
           <Link key={l} to={pathFor(l)} onClick={() => setOpen(false)}>{l}</Link>
+        ))}
+        {navPages.filter((p) => p.show_in_nav).map((p) => (
+          <Link key={p.slug} to={`/page/${p.slug}`} onClick={() => setOpen(false)}>{p.nav_label || p.title}</Link>
         ))}
       </nav>
       <div className="icons">
@@ -184,7 +205,7 @@ const CONSENT = [
   'I agree to receive personalized marketing communications based on my preferences and interactions.',
 ]
 
-function Newsletter() {
+export function Newsletter() {
   const [email, setEmail] = useState('')
   const [c1, setC1] = useState(false)
   const [c2, setC2] = useState(false)
@@ -232,6 +253,7 @@ function Newsletter() {
 }
 
 export function Footer() {
+  const extra = useNavPages().filter((p) => p.show_in_footer)
   return (
     <footer className="footer">
       <Newsletter />
@@ -247,6 +269,9 @@ export function Footer() {
             <ul>
               {c.items.map((i) => (
                 <li key={i}>{c.title === 'CONNECT WITH US' ? i : <Link to={pathFor(i)}>{i}</Link>}</li>
+              ))}
+              {c.title === 'COMPANY' && extra.map((p) => (
+                <li key={p.slug}><Link to={`/page/${p.slug}`}>{p.nav_label || p.title}</Link></li>
               ))}
             </ul>
           </div>

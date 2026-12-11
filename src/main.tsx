@@ -9,6 +9,7 @@ import { ComingSoon, supabase } from './lib'
 import Account from './Account'
 import TrackOrder from './TrackOrder'
 import Search from './Search'
+import { CmsPage, PreviewFrame } from './Sections'
 import Cart from './Cart'
 import Checkout from './Checkout'
 import Order from './Order'
@@ -42,7 +43,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <ScrollTop />
       <AuthWatcher />
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<CmsPage slug="home" fallback={<Home />} />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/category/:slug" element={<Shop />} />
         <Route path="/new-collection" element={<Shop mode="new" />} />
@@ -55,7 +56,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/order-confirmation" element={<Order />} />
-        <Route path="/page/:slug" element={<ComingSoon />} />
+        <Route path="/page/:slug" element={<CmsPage />} />
+        <Route path="/__preview" element={<PreviewFrame />} />
         <Route path="*" element={<ComingSoon />} />
       </Routes>
     </HashRouter>

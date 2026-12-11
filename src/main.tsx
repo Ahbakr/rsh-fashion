@@ -10,6 +10,18 @@ import Account from './Account'
 import TrackOrder from './TrackOrder'
 import Search from './Search'
 import { CmsPage, PreviewFrame } from './Sections'
+import PaymentReturn from './PaymentReturn'
+
+// Payment providers send the customer back to the site root with ?payment=... in the URL
+;(() => {
+  const q = new URLSearchParams(window.location.search)
+  const p = q.get('payment')
+  if (!p) return
+  sessionStorage.setItem('rsh_pay_return', JSON.stringify({
+    result: p, provider: q.get('provider') ?? '', order: q.get('order') ?? '', token: q.get('token') ?? '',
+  }))
+  window.history.replaceState(null, '', window.location.pathname + '#/payment-return')
+})()
 import Cart from './Cart'
 import Checkout from './Checkout'
 import Order from './Order'
@@ -52,6 +64,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/account" element={<Account />} />
         <Route path="/search" element={<Search />} />
         <Route path="/track-order" element={<TrackOrder />} />
+        <Route path="/payment-return" element={<PaymentReturn />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />

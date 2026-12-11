@@ -67,13 +67,28 @@ export default function Checkout() {
       p_shipping_rate_id: rateId || null,
       p_payment_method: pay,
     })
-    setBusy(false)
-    if (error) { setErr(friendly(error.message)); return }
+    if (error) { setBusy(false); setErr(friendly(error.message)); return }
+    const order = data as { order_number: string }
     sessionStorage.setItem('rsh_last_order', JSON.stringify({
-      ...(data as object), email: f.email, name: f.name,
+      ...(data as object), email: f.email, name: f.name, pay_code: pay,
       payment_name: method?.name ?? '', payment_desc: method?.description ?? '',
     }))
     clearCart()
+    if (pay === 'card' || pay === 'paypal') {
+      const r = await supabase.functions.invoke('payments', {
+        body: { action: pay === 'card' ? 'stripe_session' : 'paypal_create', order_number: order.order_number, email: f.email },
+      })
+      const link = (r.data as { url?: string } | null)?.url
+      if (r.error || !link) {
+        setBusy(false)
+        sessionStorage.setItem('rsh_pay_return', JSON.stringify({ result: 'failed' }))
+        nav('/payment-return')
+        return
+      }
+      window.location.href = link
+      return
+    }
+    setBusy(false)
     nav('/order-confirmation')
   }
 

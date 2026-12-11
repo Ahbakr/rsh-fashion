@@ -10,6 +10,7 @@ import Cart from './Cart'
 import Checkout from './Checkout'
 import Order from './Order'
 import Admin from './Admin'
+import Unsubscribe from './Unsubscribe'
 
 function ScrollTop() {
   const { pathname } = useLocation()
@@ -27,6 +28,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/category/:slug" element={<Shop />} />
         <Route path="/new-collection" element={<Shop mode="new" />} />
         <Route path="/product/:slug" element={<ProductPage />} />
+        <Route path="/unsubscribe/:token" element={<Unsubscribe />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />

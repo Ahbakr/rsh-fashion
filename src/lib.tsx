@@ -113,9 +113,62 @@ export function Header() {
   )
 }
 
+const CONSENT = [
+  'I agree to receive promotional emails, offers, product launches, and marketing updates from R&SH.',
+  'I agree to receive personalized marketing communications based on my preferences and interactions.',
+]
+
+function Newsletter() {
+  const [email, setEmail] = useState('')
+  const [c1, setC1] = useState(false)
+  const [c2, setC2] = useState(false)
+  const [c3, setC3] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  const [ok, setOk] = useState(false)
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!supabase || busy) return
+    if (!c1 || !c3) { setMsg('Please tick the first and the last box to subscribe.'); return }
+    setBusy(true); setMsg('')
+    const { error } = await supabase.rpc('subscribe_newsletter', {
+      p_email: email, p_marketing: c1, p_personalized: c2, p_terms: c3, p_source: 'footer',
+    })
+    setBusy(false)
+    if (error) {
+      setMsg(error.message.includes('INVALID_EMAIL') ? 'Please enter a valid email address.' : 'Could not subscribe. Please try again.')
+      return
+    }
+    setOk(true); setEmail(''); setC1(false); setC2(false); setC3(false)
+  }
+
+  return (
+    <div className="nlbox">
+      <h4>JOIN THE R&amp;SH COMMUNITY</h4>
+      <p>Be the first to discover new collections, exclusive offers, and refined essentials.</p>
+      {ok ? (
+        <p className="nlok">Thank you for subscribing.</p>
+      ) : (
+        <form onSubmit={submit}>
+          <div className="nlrow">
+            <input required type="email" placeholder="Your email address" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <button className="btn gold" disabled={busy}>{busy ? '…' : 'SUBSCRIBE'}</button>
+          </div>
+          <label><input type="checkbox" checked={c1} onChange={(e) => setC1(e.target.checked)} /> {CONSENT[0]}</label>
+          <label><input type="checkbox" checked={c2} onChange={(e) => setC2(e.target.checked)} /> {CONSENT[1]}</label>
+          <label><input type="checkbox" checked={c3} onChange={(e) => setC3(e.target.checked)} /> I have read and agree to the <Link to="/page/privacy-policy">Privacy Policy</Link> and <Link to="/page/terms-conditions">Terms &amp; Conditions</Link>.</label>
+          {msg && <p className="nlerr">{msg}</p>}
+        </form>
+      )}
+    </div>
+  )
+}
+
 export function Footer() {
   return (
     <footer className="footer">
+      <Newsletter />
       <div className="fgrid">
         <div className="fbrand">
           <span className="logo light">R&amp;SH</span>

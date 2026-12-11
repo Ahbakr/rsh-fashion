@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
+import Subscribers from './AdminNewsletter'
 import { imgUrl, mainImage, money, supabase, type Product } from './lib'
 
 const STAFF = ['owner', 'super_admin', 'store_manager', 'marketing_manager', 'content_editor']
@@ -367,7 +368,7 @@ export default function Admin() {
   const [session, setSession] = useState<Session | null>(null)
   const [ready, setReady] = useState(false)
   const [role, setRole] = useState<string | null>(null)
-  const [tab, setTab] = useState<'orders' | 'products'>('orders')
+  const [tab, setTab] = useState<'orders' | 'products' | 'newsletter'>('orders')
 
   useEffect(() => {
     if (!supabase) { setReady(true); return }
@@ -403,11 +404,12 @@ export default function Admin() {
         <span className="logo light small2">R&amp;SH Admin</span>
         <button className={tab === 'orders' ? 'on' : ''} onClick={() => setTab('orders')}>Orders</button>
         <button className={tab === 'products' ? 'on' : ''} onClick={() => setTab('products')}>Products &amp; stock</button>
+        <button className={tab === 'newsletter' ? 'on' : ''} onClick={() => setTab('newsletter')}>Newsletter</button>
         <span className="sp" />
         <Link to="/">View site</Link>
         <button onClick={signOut}>Sign out</button>
       </div>
-      <div className="adm-wrap">{tab === 'orders' ? <Orders /> : <Products />}</div>
+      <div className="adm-wrap">{tab === 'orders' ? <Orders /> : tab === 'products' ? <Products /> : <Subscribers />}</div>
     </div>
   )
 }

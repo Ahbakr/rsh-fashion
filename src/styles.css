@@ -186,3 +186,13 @@ button { font: inherit; cursor: pointer; }
 .adm-img img { width: 96px; aspect-ratio: 3/4; object-fit: cover; border-radius: 8px; background: #efe5d2; }
 .adm-img select { padding: 4px; font-size: 12px; }
 .adm-inline select { padding: 6px; border: 1px solid var(--gold); border-radius: 8px; background: #fff; }
+.nlbox { max-width: 760px; margin: 0 auto 36px; text-align: center; border-bottom: 1px solid rgba(201,176,122,.4); padding-bottom: 30px; }
+.nlbox h4 { font-size: 20px; margin-bottom: 8px; }
+.nlbox p { font-size: 14px; opacity: .9; margin-bottom: 14px; }
+.nlrow { display: flex; gap: 8px; margin-bottom: 12px; }
+.nlrow input { flex: 1; padding: 12px; border: 1px solid var(--gold); border-radius: 8px; background: #fff; font: inherit; min-width: 0; }
+.nlbox label { display: flex; gap: 8px; text-align: left; font-size: 13px; line-height: 1.5; margin: 6px 0; }
+.nlbox label input { margin-top: 3px; flex: none; }
+.nlbox a { text-decoration: underline; }
+.nlok { font-weight: 600; color: var(--gold); }
+.nlerr { color: #ffb3b3; margin-top: 8px; }

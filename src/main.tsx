@@ -1,16 +1,33 @@
 import React, { useEffect } from 'react'
 import ReactDOM from 'react-dom/client'
-import { HashRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { HashRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import './styles.css'
 import Home from './Home'
 import Shop from './Shop'
 import ProductPage from './Product'
-import { ComingSoon } from './lib'
+import { ComingSoon, supabase } from './lib'
+import Account from './Account'
+import TrackOrder from './TrackOrder'
 import Cart from './Cart'
 import Checkout from './Checkout'
 import Order from './Order'
 import Admin from './Admin'
 import Unsubscribe from './Unsubscribe'
+
+function AuthWatcher() {
+  const nav = useNavigate()
+  useEffect(() => {
+    if (!supabase) return
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        sessionStorage.setItem('rsh_recovery', '1')
+        nav('/account')
+      }
+    })
+    return () => data.subscription.unsubscribe()
+  }, [nav])
+  return null
+}
 
 function ScrollTop() {
   const { pathname } = useLocation()
@@ -22,6 +39,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <HashRouter>
       <ScrollTop />
+      <AuthWatcher />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<Shop />} />
@@ -29,6 +47,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/new-collection" element={<Shop mode="new" />} />
         <Route path="/product/:slug" element={<ProductPage />} />
         <Route path="/unsubscribe/:token" element={<Unsubscribe />} />
+        <Route path="/account" element={<Account />} />
+        <Route path="/track-order" element={<TrackOrder />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />

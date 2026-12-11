@@ -196,3 +196,14 @@ button { font: inherit; cursor: pointer; }
 .nlbox a { text-decoration: underline; }
 .nlok { font-weight: 600; color: var(--gold); }
 .nlerr { color: #ffb3b3; margin-top: 8px; }
+.authbox { background: #fff; border: 1px solid #e6dcc6; border-radius: 12px; padding: 20px; max-width: 420px; margin: 0 auto 24px; }
+.authbox form { display: flex; flex-direction: column; gap: 10px; }
+.authbox input { padding: 12px; border: 1px solid var(--gold); border-radius: 8px; background: #fff; font: inherit; }
+.authbox h3 { font-family: var(--heading-font); font-weight: 500; color: var(--emerald); margin-bottom: 10px; }
+.authtabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.authtabs button { flex: 1; padding: 10px; background: none; border: 1px solid var(--emerald); color: var(--emerald); border-radius: 8px; }
+.authtabs button.on { background: var(--emerald); color: #fff; }
+.acct { max-width: 700px; margin: 0 auto; }
+.acct-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.acct-in { flex: 1; min-width: 180px; padding: 10px; border: 1px solid var(--gold); border-radius: 8px; font: inherit; }
+.acct-h { font-family: var(--heading-font); font-weight: 500; color: var(--emerald); margin: 18px 0 10px; }

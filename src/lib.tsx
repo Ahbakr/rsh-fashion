@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
-export const supabase = url && key ? createClient(url, key) : null
+export const supabase = url && key ? createClient(url, key, { auth: { flowType: 'pkce' } }) : null
 export const BASE = import.meta.env.BASE_URL
 
 export type Img = { url: string; kind: string; sort_order: number }
@@ -74,7 +74,7 @@ const slugify = (s: string) => s.toLowerCase().replace(/&/g, '').replace(/\s+/g,
 const FIXED: Record<string, string> = {
   'Shop All': '/shop', Underwear: '/category/underwear', Bras: '/category/bras', Tops: '/category/tops',
   Robes: '/category/robes', 'Matching Sets': '/category/matching-sets', Sleepwear: '/category/sleepwear',
-  Loungewear: '/category/loungewear', 'New Collection': '/new-collection',
+  Loungewear: '/category/loungewear', 'New Collection': '/new-collection', 'Order Tracking': '/track-order',
 }
 export const pathFor = (label: string) => FIXED[label] ?? `/page/${slugify(label)}`
 
@@ -104,7 +104,7 @@ export function Header() {
       </nav>
       <div className="icons">
         <button aria-label="Search">⌕</button>
-        <button aria-label="Account">♙</button>
+        <Link className="bagbtn" to="/account" aria-label="Account">♙</Link>
         <button aria-label="Wishlist">♡</button>
         <Link className="bagbtn" to="/cart" aria-label="Bag">⛉{count > 0 && <span className="badge">{count}</span>}</Link>
         <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}>☰</button>

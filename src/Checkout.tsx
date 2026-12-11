@@ -31,6 +31,10 @@ export default function Checkout() {
 
   useEffect(() => {
     if (!supabase) return
+    supabase.auth.getUser().then(({ data }) => {
+      const u = data.user
+      if (u) setF((prev) => ({ ...prev, email: prev.email || (u.email ?? ''), name: prev.name || ((u.user_metadata?.full_name as string) ?? '') }))
+    })
     supabase.from('shipping_rates').select('id,name,price').eq('is_active', true).order('sort_order')
       .then(({ data }) => {
         const r = (data ?? []) as Rate[]

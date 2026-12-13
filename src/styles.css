@@ -279,3 +279,15 @@ button { font: inherit; cursor: pointer; }
 .prevwrap { background: #ddd; border-radius: 10px; padding: 10px; margin: 10px 0; text-align: center; }
 .previframe { height: 620px; border: 0; background: #fff; border-radius: 6px; max-width: 100%; }
 .promo-in { margin: 12px 0; padding: 10px 0; border-top: 1px solid #e6dcc6; border-bottom: 1px solid #e6dcc6; }
+.stars { color: #c9a24a; letter-spacing: 2px; }
+.stars .off { color: #ddd2bb; }
+.reviews .review { border-bottom: 1px solid #e6dcc6; padding: 14px 0; }
+.rhead { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
+.revform { text-align: left; margin-top: 16px; }
+.revform textarea { padding: 12px; border: 1px solid var(--gold); border-radius: 8px; font: inherit; }
+.rate { display: flex; gap: 4px; }
+.rate button { background: none; border: 0; font-size: 28px; color: #ddd2bb; padding: 0 2px; }
+.rate button.on { color: #c9a24a; }
+.revtrack { padding-bottom: 8px; }
+.revcard { flex: 0 0 min(320px, 80vw); scroll-snap-align: start; background: #fff; border: 1px solid #e6dcc6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.revcard a { text-decoration: underline; }

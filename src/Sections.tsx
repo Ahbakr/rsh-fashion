@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ReviewsStrip } from './Reviews'
 import { Carousel, ComingSoon, imgUrl, Layout, mainImage, Newsletter, PRODUCT_SELECT, supabase, type Product } from './lib'
 
 export type Cfg = Record<string, unknown>
@@ -48,6 +49,11 @@ export const SECTION_TYPES: Record<string, SectionDef> = {
     label: 'FAQ',
     fields: [T('title', 'Title'), { key: 'items', label: 'Questions', kind: 'list', max: 40, fields: [T('q', 'Question'), TA('a', 'Answer')] }, ANCHOR],
     defaults: { title: 'FAQ', items: [{ q: 'Question?', a: 'Answer.' }] },
+  },
+  reviews: {
+    label: 'Customer reviews',
+    fields: [T('title', 'Title'), NUM('limit', 'Max reviews (0 = 12)'), SEL('only_featured', 'Show', ['all approved', 'featured only']), ANCHOR],
+    defaults: { title: 'WHAT OUR CUSTOMERS SAY', limit: 12, only_featured: 'all approved' },
   },
   newsletter: { label: 'Newsletter signup', fields: [ANCHOR], defaults: {} },
   button: { label: 'Button', fields: [T('label', 'Label'), T('link', 'Link' + LK), SEL('align', 'Alignment', ['center', 'left', 'right']), ANCHOR], defaults: { label: 'SHOP NOW', link: '/shop', align: 'center' } },
@@ -230,6 +236,8 @@ function renderSection(s: Section, cat: Catalog) {
         </section>
       )
     }
+    case 'reviews':
+      return <ReviewsStrip title={str(c, 'title')} limit={num(c, 'limit')} featuredOnly={str(c, 'only_featured') === 'featured only'} />
     case 'newsletter':
       return <section className="section"><div className="nlpage"><Newsletter /></div></section>
     case 'button':

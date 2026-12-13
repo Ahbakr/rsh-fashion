@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ProductReviews } from './Reviews'
 import { addToCart, imgUrl, Layout, money, ProductCard, PRODUCT_SELECT, SIZES, sortedImages, supabase, useWish, type Product } from './lib'
 
 type ColorRow = { name: string; hex: string }
@@ -128,6 +129,7 @@ export default function ProductPage() {
           </ul>
         </div>
       </section>
+      <ProductReviews productId={p.id} slug={p.slug} />
       {related.length > 0 && (
         <section className="section">
           <h2 className="title small">YOU MAY ALSO LIKE</h2>

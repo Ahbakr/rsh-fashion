@@ -89,9 +89,15 @@ function Dashboard({ session }: { session: Session }) {
   const [saved, setSaved] = useState('')
   const [orders, setOrders] = useState<Order[]>([])
   const [loaded, setLoaded] = useState(false)
+  const [tx, setTx] = useState<{ id: string; points: number; type: string; note: string | null; created_at: string }[]>([])
+  const [pointValue, setPointValue] = useState(0.01)
 
   useEffect(() => {
     if (!supabase) return
+    supabase.from('loyalty_transactions').select('id,points,type,note,created_at').order('created_at', { ascending: false }).limit(50)
+      .then(({ data }) => setTx((data ?? []) as typeof tx))
+    supabase.from('loyalty_settings').select('redemption_value').eq('id', 1).maybeSingle()
+      .then(({ data }) => { if (data) setPointValue(Number((data as { redemption_value: number }).redemption_value)) })
     supabase.from('profiles').select('full_name').eq('id', session.user.id).maybeSingle()
       .then(({ data }) => setName((data as { full_name?: string | null } | null)?.full_name ?? ''))
     supabase.from('orders')
@@ -119,6 +125,14 @@ function Dashboard({ session }: { session: Session }) {
           <button className="btn gold" onClick={saveName}>SAVE</button>
           <span className="small">{saved}</span>
         </div>
+      </div>
+      <div className="adm-card">
+        <h3>R&amp;SH Rewards</h3>
+        <p><strong>{tx.reduce((s, t) => s + t.points, 0)}</strong> points <span className="small">(worth {money(tx.reduce((s, t) => s + t.points, 0) * pointValue)})</span></p>
+        {tx.length === 0 && <p className="small">You earn points on delivered orders when you are signed in.</p>}
+        <ul className="facts">
+          {tx.slice(0, 10).map((t) => <li key={t.id}>{new Date(t.created_at).toLocaleDateString()} · {t.points > 0 ? '+' : ''}{t.points} · {t.note ?? t.type}</li>)}
+        </ul>
       </div>
       <h3 className="acct-h">My orders</h3>
       {!loaded && <p className="small">Loading…</p>}

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Layout, money } from './lib'
 
-type Last = { order_number: string; subtotal: number; shipping: number; total: number; email: string; name: string; payment_name?: string; payment_desc?: string }
+type Last = { order_number: string; subtotal: number; shipping: number; total: number; discount?: number; points_discount?: number; email: string; name: string; payment_name?: string; payment_desc?: string }
 
 export default function Order() {
   let o: Last | null = null
@@ -16,6 +16,8 @@ export default function Order() {
             <div className="summary left">
               <div className="row"><span>Order number</span><strong>{o.order_number}</strong></div>
               <div className="row"><span>Subtotal</span><span>{money(o.subtotal)}</span></div>
+              {!!o.discount && o.discount > 0 && <div className="row"><span>Coupon discount</span><span>−{money(o.discount)}</span></div>}
+              {!!o.points_discount && o.points_discount > 0 && <div className="row"><span>Reward points</span><span>−{money(o.points_discount)}</span></div>}
               <div className="row"><span>Shipping</span><span>{money(o.shipping)}</span></div>
               <div className="row total"><span>Total</span><strong>{money(o.total)}</strong></div>
               {o.payment_name && <p className="small">Payment: {o.payment_name}. {o.payment_desc}</p>}

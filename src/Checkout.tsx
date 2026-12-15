@@ -137,7 +137,7 @@ export default function Checkout() {
     <Layout>
       <section className="pagehead"><h2 className="title">CHECKOUT</h2></section>
       <section className="section co">
-        <form className="coform" onSubmit={submit}>
+        <form className="coform" data-clarity-mask="True" data-hj-suppress="" onSubmit={submit}>
           <h3>Contact</h3>
           <input required type="email" placeholder="Email" value={f.email} onChange={set('email')} />
           <input required placeholder="Full name" value={f.name} onChange={set('name')} />

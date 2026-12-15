@@ -11,7 +11,8 @@ import TrackOrder from './TrackOrder'
 import Search from './Search'
 import { CmsPage, PreviewFrame } from './Sections'
 import PaymentReturn from './PaymentReturn'
-
+import ConsentLayer from './consent'
+import AdminExtras from './AdminExtras'
 // Payment providers send the customer back to the site root with ?payment=... in the URL
 ;(() => {
   const q = new URLSearchParams(window.location.search)
@@ -53,6 +54,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <HashRouter>
       <ScrollTop />
+      <ConsentLayer />
       <AuthWatcher />
       <Routes>
         <Route path="/" element={<CmsPage slug="home" fallback={<Home />} />} />
@@ -65,6 +67,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/search" element={<Search />} />
         <Route path="/track-order" element={<TrackOrder />} />
         <Route path="/payment-return" element={<PaymentReturn />} />
+        <Route path="/admin-extras" element={<AdminExtras />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />

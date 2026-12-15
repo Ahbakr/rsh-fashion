@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ReviewsStrip } from './Reviews'
 import { Carousel, ComingSoon, imgUrl, Layout, mainImage, Newsletter, PRODUCT_SELECT, supabase, type Product } from './lib'
+ import { ContactForm } from './Contact'
 
 export type Cfg = Record<string, unknown>
 export type Section = { id: string; type: string; visible: boolean; config: Cfg }
@@ -55,6 +56,14 @@ export const SECTION_TYPES: Record<string, SectionDef> = {
     fields: [T('title', 'Title'), NUM('limit', 'Max reviews (0 = 12)'), SEL('only_featured', 'Show', ['all approved', 'featured only']), ANCHOR],
     defaults: { title: 'WHAT OUR CUSTOMERS SAY', limit: 12, only_featured: 'all approved' },
   },
+  contact_form: {
+          label: 'Contact form',
+          fields: [T('title', 'Title'), T('subtitle', 'Text above the form'), T('success', 'Message after sending'), ANCHOR],
+          defaults: { title: 'Contact Us', subtitle: 'We would love to hear from you.', success: 'Thank you. Your message has been sent.' },
+        },
+  case 'contact_form':
+          return <section className="section narrow"><ContactForm title={str(c, 'title')} subtitle={str(c, 'subtitle')} success={str(c, 'success')} /></section>
+
   newsletter: { label: 'Newsletter signup', fields: [ANCHOR], defaults: {} },
   button: { label: 'Button', fields: [T('label', 'Label'), T('link', 'Link' + LK), SEL('align', 'Alignment', ['center', 'left', 'right']), ANCHOR], defaults: { label: 'SHOP NOW', link: '/shop', align: 'center' } },
   divider: { label: 'Divider line', fields: [ANCHOR], defaults: {} },

@@ -1,0 +1,26 @@
+.rangebar { margin-bottom: 14px; gap: 14px; }
+.rangebar select, .rangebar input { padding: 6px; border: 1px solid var(--gold); border-radius: 8px; background: #fff; font: inherit; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.kpi { background: #fff; border: 1px solid #e6dcc6; border-radius: 12px; padding: 14px; }
+.kpi span { font-size: 13px; color: #666; }
+.kpi b { display: block; font-size: 24px; color: var(--emerald); margin: 4px 0; }
+.kpi small { color: #888; font-size: 12px; }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 160px; margin-top: 10px; border-bottom: 1px solid #e6dcc6; }
+.bar { flex: 1; background: var(--emerald); border-radius: 3px 3px 0 0; min-height: 2px; }
+.barlabels { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-top: 4px; }
+.twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 800px) { .twocol { grid-template-columns: 1fr; } }
+.invoice { max-width: 800px; margin: 20px auto; background: #fff; padding: 30px; font-size: 14px; line-height: 1.5; color: #222; }
+.invoice .logo { font-size: 38px; }
+.prbar { display: flex; gap: 10px; margin-bottom: 18px; }
+.invhead { display: flex; justify-content: space-between; gap: 20px; border-bottom: 2px solid var(--emerald); padding-bottom: 14px; margin-bottom: 14px; }
+.invmeta { text-align: right; }
+.invmeta h2 { font-family: var(--heading-font); color: var(--emerald); font-weight: 500; }
+.invcols { display: flex; gap: 30px; flex-wrap: wrap; margin-bottom: 16px; }
+.invtable { width: 100%; border-collapse: collapse; margin: 10px 0; }
+.invtable th, .invtable td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #ddd; }
+.invtotals { text-align: right; margin-top: 10px; }
+@media print { .noprint { display: none !important; } body { background: #fff; } .invoice { margin: 0; padding: 0; max-width: none; } }
+.adm-bar.sub { background: #fff; color: var(--emerald); border: 1px solid #e6dcc6; border-radius: 10px; margin-bottom: 14px; }
+.adm-bar.sub button { color: var(--emerald); }
+.adm-bar.sub button.on { background: #efe5d2; }

@@ -57,16 +57,10 @@ export const SECTION_TYPES: Record<string, SectionDef> = {
     defaults: { title: 'WHAT OUR CUSTOMERS SAY', limit: 12, only_featured: 'all approved' },
   },
   contact_form: {
-          label: 'Contact form',
-          fields: [T('title', 'Title'), T('subtitle', 'Text above the form'), T('success', 'Message after sending'), ANCHOR],
-          defaults: { title: 'Contact Us', subtitle: 'We would love to hear from you.', success: 'Thank you. Your message has been sent.' },
-        },
-    contact_form: {
     label: 'Contact form',
     fields: [T('title', 'Title'), T('subtitle', 'Text above the form'), T('success', 'Message after sending'), ANCHOR],
     defaults: { title: 'Contact Us', subtitle: 'We would love to hear from you.', success: 'Thank you. Your message has been sent.' },
   },
-
   newsletter: { label: 'Newsletter signup', fields: [ANCHOR], defaults: {} },
   button: { label: 'Button', fields: [T('label', 'Label'), T('link', 'Link' + LK), SEL('align', 'Alignment', ['center', 'left', 'right']), ANCHOR], defaults: { label: 'SHOP NOW', link: '/shop', align: 'center' } },
   divider: { label: 'Divider line', fields: [ANCHOR], defaults: {} },
@@ -250,7 +244,7 @@ function renderSection(s: Section, cat: Catalog) {
     }
     case 'reviews':
       return <ReviewsStrip title={str(c, 'title')} limit={num(c, 'limit')} featuredOnly={str(c, 'only_featured') === 'featured only'} />
-        case 'contact_form':
+    case 'contact_form':
       return <section className="section narrow"><ContactForm title={str(c, 'title')} subtitle={str(c, 'subtitle')} success={str(c, 'success')} /></section>
     case 'newsletter':
       return <section className="section"><div className="nlpage"><Newsletter /></div></section>

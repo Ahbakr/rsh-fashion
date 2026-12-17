@@ -7,7 +7,7 @@ const STAFF = ['owner', 'super_admin', 'store_manager', 'marketing_manager', 'co
 
 type Msg = { id: string; name: string; email: string; phone: string | null; subject: string; message: string; status: string; created_at: string }
 
-function Messages() {
+export function Messages() {
   const [list, setList] = useState<Msg[]>([])
   const [note, setNote] = useState('Loading…')
   const load = () => {
@@ -62,7 +62,7 @@ const FIELDS: { key: string; label: string; hint: string; ok: (v: string) => boo
   { key: 'clarity_id', label: 'Microsoft Clarity – Project ID', hint: 'Letters and numbers', ok: (v) => /^[a-z0-9]{6,20}$/i.test(v) },
 ]
 
-function Tracking() {
+export function Tracking() {
   const [vals, setVals] = useState<Record<string, string>>({})
   const [msg, setMsg] = useState('')
   useEffect(() => {

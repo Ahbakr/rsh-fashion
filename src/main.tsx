@@ -17,6 +17,8 @@ import PrintOrder from './PrintOrder'
 import Wishlist from './Wishlist'
 import Returns from './Returns'
 import './ops.css'
+import CartTracker from './cartTracker'
+import RestoreCart from './RestoreCart'
 // Payment providers send the customer back to the site root with ?payment=... in the URL
 ;(() => {
   const q = new URLSearchParams(window.location.search)
@@ -59,6 +61,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <HashRouter>
       <ScrollTop />
       <ConsentLayer />
+      <CartTracker />
       <AuthWatcher />
       <Routes>
         <Route path="/" element={<CmsPage slug="home" fallback={<Home />} />} />
@@ -74,6 +77,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/admin-extras" element={<AdminExtras />} />
         <Route path="/admin-print/:id" element={<PrintOrder />} />
         <Route path="/wishlist" element={<Wishlist />} />
+        <Route path="/restore-cart/:token" element={<RestoreCart />} />
         <Route path="/returns" element={<Returns />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/cart" element={<Cart />} />

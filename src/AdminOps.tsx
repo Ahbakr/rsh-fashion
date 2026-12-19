@@ -135,3 +135,102 @@ export function ReturnsAdmin() {
     </div>
   )
 }
+
+/* ---------------- abandoned carts ---------------- */
+type CartRow = {
+  id: string; token: string; email: string | null; items: { name: string; size: string; color: string; qty: number; price: number }[]
+  item_count: number; value: number; status: string; recovered_order_number: string | null; reminder_sent_at: string | null; last_activity: string
+}
+const money2 = (n: number) => '$' + Number(n).toFixed(2)
+
+export function AbandonedCarts() {
+  const [carts, setCarts] = useState<CartRow[]>([])
+  const [hours, setHours] = useState(1)
+  const [view, setView] = useState('abandoned')
+  const [note, setNote] = useState('Loading…')
+
+  const load = () => {
+    if (!supabase) return
+    supabase.from('abandoned_carts').select('id,token,email,items,item_count,value,status,recovered_order_number,reminder_sent_at,last_activity')
+      .order('last_activity', { ascending: false }).limit(1000)
+      .then(({ data, error }) => {
+        if (error) { setNote('Could not load. Was the SQL run?'); return }
+        setCarts((data ?? []) as CartRow[]); setNote('')
+      })
+  }
+  useEffect(load, [])
+
+  const now = Date.now()
+  const isAband = (c: CartRow) => c.status === 'open' && c.item_count > 0 && now - new Date(c.last_activity).getTime() > hours * 3600000
+  const aband = carts.filter(isAband)
+  const withEmail = aband.filter((c) => c.email)
+  const recovered = carts.filter((c) => c.status === 'recovered')
+  const sum = (l: CartRow[]) => l.reduce((s, c) => s + Number(c.value), 0)
+  const rate = aband.length + recovered.length ? Math.round((recovered.length / (aband.length + recovered.length)) * 100) : 0
+  const shown = view === 'abandoned' ? aband : view === 'email' ? withEmail : view === 'recovered' ? recovered : carts
+
+  const patch = async (c: CartRow, p: Partial<CartRow>) => {
+    if (!supabase) return
+    const { error } = await supabase.from('abandoned_carts').update(p).eq('id', c.id)
+    if (error) { alert('Could not save.'); return }
+    setCarts(carts.map((x) => (x.id === c.id ? { ...x, ...p } : x)))
+  }
+  const del = async (c: CartRow) => {
+    if (!supabase || !confirm('Delete this record?')) return
+    const { error } = await supabase.from('abandoned_carts').delete().eq('id', c.id)
+    if (!error) setCarts(carts.filter((x) => x.id !== c.id))
+  }
+  const purge = async () => {
+    if (!supabase || !confirm('Delete every cart record older than 90 days?')) return
+    const cutoff = new Date(Date.now() - 90 * 86400000).toISOString()
+    const { error } = await supabase.from('abandoned_carts').delete().lt('last_activity', cutoff)
+    if (error) { alert('Could not delete.'); return }
+    load()
+  }
+  const mailto = (c: CartRow) => {
+    const nl = String.fromCharCode(10)
+    const link = `${window.location.origin}${window.location.pathname}#/restore-cart/${c.token}`
+    const body = `Hello,${nl}${nl}You left some items in your R&SH bag. You can pick up where you left off here:${nl}${link}${nl}${nl}R&SH`
+    return `mailto:${c.email}?subject=${encodeURIComponent('Your R&SH bag is waiting')}&body=${encodeURIComponent(body)}`
+  }
+
+  return (
+    <div>
+      <h2>Abandoned carts</h2>
+      <p className="small">Carts that were left without an order. An email is attached only when the customer is signed in or typed it at checkout. Reminders are sent by you from this page; make sure you follow the email laws that apply to your business.</p>
+      <div className="kpis">
+        <div className="kpi"><span>Abandoned</span><b>{aband.length}</b><small>{money2(sum(aband))}</small></div>
+        <div className="kpi"><span>With an email</span><b>{withEmail.length}</b><small>{money2(sum(withEmail))}</small></div>
+        <div className="kpi"><span>Recovered</span><b>{recovered.length}</b><small>{money2(sum(recovered))}</small></div>
+        <div className="kpi"><span>Recovery rate</span><b>{rate}%</b></div>
+      </div>
+      <div className="adm-inline" style={{ margin: '10px 0' }}>
+        <label>Show <select value={view} onChange={(e) => setView(e.target.value)}>
+          <option value="abandoned">Abandoned</option><option value="email">Abandoned with email</option><option value="recovered">Recovered</option><option value="all">Everything</option>
+        </select></label>
+        <label>Count a cart as abandoned after <select value={hours} onChange={(e) => setHours(Number(e.target.value))}>
+          <option value={1}>1 hour</option><option value={3}>3 hours</option><option value={24}>24 hours</option>
+        </select></label>
+        <button className="linkbtn" onClick={purge}>Delete records older than 90 days</button>
+      </div>
+      {note && <p className="small">{note}</p>}
+      {shown.map((c) => (
+        <div className="adm-card" key={c.id}>
+          <div className="adm-row" style={{ cursor: 'default' }}>
+            <strong>{c.email ?? 'Anonymous visitor'}</strong><strong>{money2(c.value)}</strong>
+            <span className="small">{new Date(c.last_activity).toLocaleString()}</span>
+            <span className={c.status === 'recovered' ? 'badge2 on' : 'badge2'}>{c.status === 'recovered' ? `Recovered ${c.recovered_order_number ?? ''}` : c.status}</span>
+          </div>
+          <ul className="facts">{c.items.map((i, k) => <li key={k}>{i.name} · {i.color ? `${i.color} · ` : ''}{i.size} × {i.qty}</li>)}</ul>
+          <div className="adm-controls">
+            {c.email && c.status === 'open' && <a className="btn gold smallbtn" href={mailto(c)} onClick={() => patch(c, { reminder_sent_at: new Date().toISOString() })}>Email reminder</a>}
+            {c.reminder_sent_at && <span className="small">Reminder opened {new Date(c.reminder_sent_at).toLocaleDateString()}</span>}
+            {c.status === 'open' && <button className="btn outline smallbtn" onClick={() => patch(c, { status: 'dismissed' })}>Dismiss</button>}
+            <button className="linkbtn" onClick={() => del(c)}>Delete</button>
+          </div>
+        </div>
+      ))}
+      {!note && shown.length === 0 && <p className="small">Nothing here yet.</p>}
+    </div>
+  )
+}

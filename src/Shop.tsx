@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { SetsGrid } from './Sets'
 import { Layout, ProductCard, PRODUCT_SELECT, SIZES, supabase, type Product } from './lib'
 
 type Cat = { name: string; slug: string; description: string | null }
@@ -69,6 +70,7 @@ export default function Shop({ mode }: { mode?: 'new' }) {
             </select>
           </label>
         </div>
+        {slug === 'matching-sets' && <SetsGrid />}
         {state === 'loading' && <p className="msg">Loading…</p>}
         {state === 'error' && <p className="msg">Could not load products.</p>}
         {state === 'ready' && list.length === 0 && <p className="msg">No products found in this selection yet.</p>}

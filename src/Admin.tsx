@@ -8,6 +8,7 @@ import AdminReviews from './AdminReviews'
 import { Messages, Tracking } from './AdminExtras'
 import { Reports } from './AdminReports'
 import { StockAlerts, ReturnsAdmin, AbandonedCarts } from './AdminOps'
+import { SetsAdmin } from './AdminSets'
 import { imgUrl, mainImage, money, supabase, type Product } from './lib'
 
 const STAFF = ['owner', 'super_admin', 'store_manager', 'marketing_manager', 'content_editor']
@@ -376,7 +377,7 @@ export default function Admin() {
   const [session, setSession] = useState<Session | null>(null)
   const [ready, setReady] = useState(false)
   const [role, setRole] = useState<string | null>(null)
-  const [tab, setTab] = useState<'orders' | 'products' | 'newsletter' | 'pages' | 'coupons' | 'reviews' | 'messages' | 'tracking' | 'reports' | 'alerts' | 'returns' | 'carts'>('orders')
+  const [tab, setTab] = useState<'orders' | 'products' | 'newsletter' | 'pages' | 'coupons' | 'reviews' | 'messages' | 'tracking' | 'reports' | 'alerts' | 'returns' | 'carts' | 'sets'>('orders')
 
   useEffect(() => {
     if (!supabase) { setReady(true); return }
@@ -422,11 +423,12 @@ export default function Admin() {
         <button className={tab === 'returns' ? 'on' : ''} onClick={() => setTab('returns')}>Returns</button>
         <button className={tab === 'alerts' ? 'on' : ''} onClick={() => setTab('alerts')}>Stock alerts</button>
         <button className={tab === 'carts' ? 'on' : ''} onClick={() => setTab('carts')}>Abandoned carts</button>
+        <button className={tab === 'sets' ? 'on' : ''} onClick={() => setTab('sets')}>Matching sets</button>
         <span className="sp" />
         <Link to="/">View site</Link>
         <button onClick={signOut}>Sign out</button>
       </div>
-      <div className="adm-wrap">{tab === 'orders' ? <Orders /> : tab === 'products' ? <Products /> : tab === 'pages' ? <AdminPages /> : tab === 'coupons' ? <AdminCoupons /> : tab === 'reviews' ? <AdminReviews /> : tab === 'messages' ? <Messages /> : tab === 'tracking' ? <Tracking /> : tab === 'reports' ? <Reports embedded /> : tab === 'returns' ? <ReturnsAdmin /> : tab === 'alerts' ? <StockAlerts /> : tab === 'carts' ? <AbandonedCarts /> : <Subscribers />}</div>
+      <div className="adm-wrap">{tab === 'orders' ? <Orders /> : tab === 'products' ? <Products /> : tab === 'pages' ? <AdminPages /> : tab === 'coupons' ? <AdminCoupons /> : tab === 'reviews' ? <AdminReviews /> : tab === 'messages' ? <Messages /> : tab === 'tracking' ? <Tracking /> : tab === 'reports' ? <Reports embedded /> : tab === 'returns' ? <ReturnsAdmin /> : tab === 'alerts' ? <StockAlerts /> : tab === 'carts' ? <AbandonedCarts /> : tab === 'sets' ? <SetsAdmin /> : <Subscribers />}</div>
     </div>
   )
 }

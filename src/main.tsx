@@ -19,6 +19,7 @@ import Returns from './Returns'
 import './ops.css'
 import CartTracker from './cartTracker'
 import RestoreCart from './RestoreCart'
+import SetPage, { SetsPage } from './Sets'
 // Payment providers send the customer back to the site root with ?payment=... in the URL
 ;(() => {
   const q = new URLSearchParams(window.location.search)
@@ -77,6 +78,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/admin-extras" element={<AdminExtras />} />
         <Route path="/admin-print/:id" element={<PrintOrder />} />
         <Route path="/wishlist" element={<Wishlist />} />
+        <Route path="/sets" element={<SetsPage />} />
+        <Route path="/set/:slug" element={<SetPage />} />
         <Route path="/restore-cart/:token" element={<RestoreCart />} />
         <Route path="/returns" element={<Returns />} />
         <Route path="/admin" element={<Admin />} />

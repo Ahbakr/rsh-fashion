@@ -14,6 +14,9 @@ import PaymentReturn from './PaymentReturn'
 import ConsentLayer from './consent'
 import AdminExtras from './AdminExtras'
 import PrintOrder from './PrintOrder'
+import Wishlist from './Wishlist'
+import Returns from './Returns'
+import './ops.css'
 // Payment providers send the customer back to the site root with ?payment=... in the URL
 ;(() => {
   const q = new URLSearchParams(window.location.search)
@@ -70,6 +73,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/payment-return" element={<PaymentReturn />} />
         <Route path="/admin-extras" element={<AdminExtras />} />
         <Route path="/admin-print/:id" element={<PrintOrder />} />
+        <Route path="/wishlist" element={<Wishlist />} />
+        <Route path="/returns" element={<Returns />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />

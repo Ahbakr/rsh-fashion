@@ -56,6 +56,7 @@ export default function ProductPage() {
   const colorInStock = (n: string) => variants.some((v) => v.color === n && v.stock > 0)
   const stockOf = (s: string) => variants.filter((v) => v.size === s && (!color || v.color === color)).reduce((t, v) => t + v.stock, 0)
   const anyStock = variants.some((v) => v.stock > 0)
+  const optionOut = !!size && stockOf(size) <= 0
 
   const add = () => {
     if (hasColors && !color) { setMsg('Please select a color.'); return }
@@ -99,8 +100,7 @@ export default function ProductPage() {
                     key={n}
                     title={n}
                     aria-label={n}
-                    disabled={!colorInStock(n)}
-                    className={color === n ? 'swatch on' : 'swatch'}
+                    className={`${color === n ? 'swatch on' : 'swatch'}${colorInStock(n) ? '' : ' soldout'}`}
                     style={{ background: hexOf(n) }}
                     onClick={() => { setColor(n); setSize(''); setMsg('') }}
                   />
@@ -111,7 +111,7 @@ export default function ProductPage() {
           <div className="sizes">
             <span>Size</span>
             {sizes.map((s) => (
-              <button key={s} disabled={stockOf(s) <= 0} className={size === s ? 'sz on' : 'sz'} onClick={() => { setSize(s); setMsg('') }}>{s}</button>
+              <button key={s} className={`${size === s ? 'sz on' : 'sz'}${stockOf(s) <= 0 ? ' soldout' : ''}`} onClick={() => { setSize(s); setMsg('') }}>{s}</button>
             ))}
             <Link className="guide" to="/page/size-guide">Size guide</Link>
           </div>
@@ -119,9 +119,10 @@ export default function ProductPage() {
             <div className="qty">
               <button onClick={() => setQty(Math.max(1, qty - 1))}>−</button><span>{qty}</span><button onClick={() => setQty(Math.min(10, qty + 1))}>+</button>
             </div>
-            <button className="btn gold wide" disabled={!anyStock} onClick={add}>{anyStock ? 'ADD TO BAG' : 'OUT OF STOCK'}</button>
+            <button className="btn gold wide" disabled={!anyStock || optionOut} onClick={add}>{!anyStock ? 'OUT OF STOCK' : optionOut ? 'SOLD OUT' : 'ADD TO BAG'}</button>
             <button className={wished ? 'heartbtn big on' : 'heartbtn big'} aria-label="Wishlist" onClick={toggle}>{wished ? '♥' : '♡'}</button>
           </div>
+          {(optionOut || !anyStock) && <NotifyBox slug={p.slug} size={size} color={color} />}
           {msg && <p className="note">{msg}{msg === 'Added to your bag.' && <> <Link to="/cart">View bag →</Link></>}</p>}
           <ul className="facts">
             <li>Shipping calculated at checkout.</li>
@@ -137,5 +138,28 @@ export default function ProductPage() {
         </section>
       )}
     </Layout>
+  )
+}
+
+function NotifyBox({ slug, size, color }: { slug: string; size: string; color: string }) {
+  const [email, setEmail] = useState('')
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!supabase) return
+    setState('busy')
+    const { error } = await supabase.rpc('request_stock_alert', { p_slug: slug, p_size: size, p_color: color, p_email: email })
+    setState(error ? 'error' : 'done')
+  }
+  if (state === 'done') return <p className="note">Thank you. We will email you when this is back in stock.</p>
+  return (
+    <form className="notifybox" onSubmit={submit}>
+      <strong>Sold out? Get an email when it is back.</strong>
+      <div className="notifyrow">
+        <input required type="email" placeholder="Your email address" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <button className="btn gold smallbtn" disabled={state === 'busy'}>{state === 'busy' ? '…' : 'NOTIFY ME'}</button>
+      </div>
+      {state === 'error' && <p className="error">Could not save your request. Please check the email and try again.</p>}
+    </form>
   )
 }

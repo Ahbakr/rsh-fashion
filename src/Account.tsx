@@ -91,6 +91,7 @@ function Dashboard({ session }: { session: Session }) {
   const [loaded, setLoaded] = useState(false)
   const [tx, setTx] = useState<{ id: string; points: number; type: string; note: string | null; created_at: string }[]>([])
   const [pointValue, setPointValue] = useState(0.01)
+  const [rets, setRets] = useState<{ id: string; order_number: string; type: string; status: string; created_at: string }[]>([])
 
   useEffect(() => {
     if (!supabase) return
@@ -98,6 +99,8 @@ function Dashboard({ session }: { session: Session }) {
       .then(({ data }) => setTx((data ?? []) as typeof tx))
     supabase.from('loyalty_settings').select('redemption_value').eq('id', 1).maybeSingle()
       .then(({ data }) => { if (data) setPointValue(Number((data as { redemption_value: number }).redemption_value)) })
+    supabase.from('return_requests').select('id,order_number,type,status,created_at').order('created_at', { ascending: false })
+      .then(({ data }) => setRets((data ?? []) as typeof rets))
     supabase.from('profiles').select('full_name').eq('id', session.user.id).maybeSingle()
       .then(({ data }) => setName((data as { full_name?: string | null } | null)?.full_name ?? ''))
     supabase.from('orders')
@@ -144,8 +147,19 @@ function Dashboard({ session }: { session: Session }) {
           <ul className="facts">
             {o.order_items.map((i) => <li key={i.id}>{i.product_name} · {i.color ? `${i.color} · ` : ''}{i.size} × {i.qty}</li>)}
           </ul>
+          {(o.status === 'shipped' || o.status === 'delivered') && <p className="small"><Link to={`/returns?order=${o.order_number}`}>Request a return or exchange</Link></p>}
         </div>
       ))}
+      {rets.length > 0 && (
+        <>
+          <h3 className="acct-h">My returns</h3>
+          {rets.map((r) => (
+            <div className="adm-card" key={r.id}>
+              <div className="adm-row"><strong>{r.order_number}</strong><span>{r.type}</span><span>{new Date(r.created_at).toLocaleDateString()}</span><strong>{r.status}</strong></div>
+            </div>
+          ))}
+        </>
+      )}
       <p className="small"><Link to="/track-order">Track an order with its number</Link></p>
     </div>
   )

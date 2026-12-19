@@ -59,13 +59,53 @@ export const addToCart = (item: CartItem) => {
   localStorage.setItem(CART, JSON.stringify(c))
   window.dispatchEvent(new Event('rsh-cart'))
 }
+export const getWish = () => read<string>(WISH)
+
+async function pushWish(slug: string, add: boolean) {
+  if (!supabase) return
+  const { data } = await supabase.auth.getSession()
+  const uid = data.session?.user.id
+  if (!uid) return
+  if (add) await supabase.from('wishlist_items').upsert({ user_id: uid, product_slug: slug })
+  else await supabase.from('wishlist_items').delete().eq('user_id', uid).eq('product_slug', slug)
+}
+
+/** Keeps the browser wishlist and the signed-in account wishlist in step. */
+export async function syncWishlist(): Promise<string[]> {
+  const local = getWish()
+  if (!supabase) return local
+  const { data: s } = await supabase.auth.getSession()
+  const uid = s.session?.user.id
+  if (!uid) return local
+  const { data } = await supabase.from('wishlist_items').select('product_slug').eq('user_id', uid)
+  const remote = (data ?? []).map((r: { product_slug: string }) => r.product_slug)
+  const flag = `rsh_wish_synced_${uid}`
+  let merged = remote
+  if (!localStorage.getItem(flag)) {
+    merged = Array.from(new Set([...local, ...remote]))
+    const missing = merged.filter((x) => !remote.includes(x))
+    if (missing.length) await supabase.from('wishlist_items').upsert(missing.map((slug) => ({ user_id: uid, product_slug: slug })))
+    localStorage.setItem(flag, '1')
+  }
+  localStorage.setItem(WISH, JSON.stringify(merged))
+  window.dispatchEvent(new Event('rsh-wish'))
+  return merged
+}
+
 export function useWish(slug: string) {
   const [on, setOn] = useState(read<string>(WISH).includes(slug))
+  useEffect(() => {
+    const f = () => setOn(read<string>(WISH).includes(slug))
+    window.addEventListener('rsh-wish', f)
+    return () => window.removeEventListener('rsh-wish', f)
+  }, [slug])
   const toggle = () => {
     const w = read<string>(WISH)
     const n = w.includes(slug) ? w.filter((s) => s !== slug) : [...w, slug]
     localStorage.setItem(WISH, JSON.stringify(n))
     setOn(n.includes(slug))
+    window.dispatchEvent(new Event('rsh-wish'))
+    pushWish(slug, n.includes(slug))
   }
   return [on, toggle] as const
 }
@@ -75,14 +115,14 @@ const slugify = (s: string) => s.toLowerCase().replace(/&/g, '').replace(/\s+/g,
 const FIXED: Record<string, string> = {
   'Shop All': '/shop', Underwear: '/category/underwear', Bras: '/category/bras', Tops: '/category/tops',
   Robes: '/category/robes', 'Matching Sets': '/category/matching-sets', Sleepwear: '/category/sleepwear',
-  Loungewear: '/category/loungewear', 'New Collection': '/new-collection', 'Order Tracking': '/track-order',
+  Loungewear: '/category/loungewear', 'New Collection': '/new-collection', 'Order Tracking': '/track-order', 'Start a Return': '/returns',
 }
 export const pathFor = (label: string) => FIXED[label] ?? `/page/${slugify(label)}`
 
 const NAV = ['Shop All', 'Underwear', 'Bras', 'Tops', 'Robes', 'Matching Sets', 'Sleepwear', 'Loungewear', 'New Collection', 'Signature Prints', 'About R&SH']
 const FOOTER: { title: string; items: string[] }[] = [
   { title: 'SHOP', items: ['Shop All', 'Underwear', 'Bras', 'Tops', 'Robes', 'Matching Sets', 'Sleepwear', 'Loungewear', 'New Collection', 'Signature Prints'] },
-  { title: 'CUSTOMER CARE', items: ['Contact Us', 'FAQ', 'Shipping & Delivery', 'Returns Policy', 'Exchange Policy', 'Size Guide', 'Order Tracking'] },
+  { title: 'CUSTOMER CARE', items: ['Contact Us', 'FAQ', 'Shipping & Delivery', 'Returns Policy', 'Exchange Policy', 'Size Guide', 'Order Tracking', 'Start a Return'] },
   { title: 'COMPANY', items: ['About R&SH', 'Our Fabric', 'Our Story', 'Privacy Policy', 'Terms & Conditions', 'Sitemap'] },
   { title: 'CONNECT WITH US', items: ['Instagram', 'Facebook', 'Pinterest', 'TikTok'] },
 ]
@@ -170,6 +210,14 @@ export function Header() {
   const [count, setCount] = useState(cartCount())
   const [searching, setSearching] = useState(false)
   const navPages = useNavPages()
+  const [wcount, setWcount] = useState(getWish().length)
+  useEffect(() => {
+    const f = () => setWcount(getWish().length)
+    window.addEventListener('rsh-wish', f)
+    syncWishlist()
+    const sub = supabase?.auth.onAuthStateChange(() => { syncWishlist() })
+    return () => { window.removeEventListener('rsh-wish', f); sub?.data.subscription.unsubscribe() }
+  }, [])
   useEffect(() => {
     const f = () => setCount(cartCount())
     window.addEventListener('rsh-cart', f)
@@ -190,7 +238,7 @@ export function Header() {
       <div className="icons">
         <button aria-label="Search" onClick={() => setSearching(true)}>⌕</button>
         <Link className="bagbtn" to="/account" aria-label="Account">♙</Link>
-        <button aria-label="Wishlist">♡</button>
+        <Link className="bagbtn" to="/wishlist" aria-label="Wishlist">♡{wcount > 0 && <span className="badge">{wcount}</span>}</Link>
         <Link className="bagbtn" to="/cart" aria-label="Bag">⛉{count > 0 && <span className="badge">{count}</span>}</Link>
         <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}>☰</button>
       </div>

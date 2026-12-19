@@ -7,7 +7,7 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
 export const supabase = url && key ? createClient(url, key, { auth: { flowType: 'pkce' } }) : null
 export const BASE = import.meta.env.BASE_URL
 
-export type Img = { url: string; kind: string; sort_order: number }
+export type Img = { url: string; kind: string; sort_order: number; color?: string | null }
 export type Variant = { id?: string; size: string | null; color?: string | null; stock: number; is_active?: boolean; price_override?: number | null }
 export type Product = {
   id: string
@@ -33,11 +33,15 @@ export const sortedImages = (p: Product) => {
   const rank: Record<string, number> = { primary: 0, hover: 1, gallery: 2, mobile: 3 }
   return [...p.product_images].sort((a, b) => (rank[a.kind] ?? 9) - (rank[b.kind] ?? 9) || a.sort_order - b.sort_order)
 }
-export const mainImage = (p: Product) => sortedImages(p).find((i) => i.kind === 'primary') ?? sortedImages(p)[0]
-export const hoverImage = (p: Product) => p.product_images.find((i) => i.kind === 'hover')
+// cards and lists use the neutral photos (not tied to one color) first
+export const mainImage = (p: Product) => {
+  const s = sortedImages(p)
+  return s.find((i) => i.kind === 'primary' && !i.color) ?? s.find((i) => i.kind === 'primary') ?? s[0]
+}
+export const hoverImage = (p: Product) => p.product_images.find((i) => i.kind === 'hover' && !i.color) ?? p.product_images.find((i) => i.kind === 'hover')
 
 export const PRODUCT_SELECT =
-  '*, categories(name,slug), product_images(url,kind,sort_order), product_variants(id,size,color,stock,is_active,price_override)'
+  '*, categories(name,slug), product_images(url,kind,sort_order,color), product_variants(id,size,color,stock,is_active,price_override)'
 
 /* ---------- cart + wishlist (browser storage for now) ---------- */
 export type CartItem = { slug: string; name: string; price: number; size: string; color: string | null; qty: number; image: string | null }

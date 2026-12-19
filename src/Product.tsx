@@ -47,7 +47,12 @@ export default function ProductPage() {
     return <Layout><section className="section narrow"><h2 className="title">PRODUCT NOT FOUND</h2><div className="center"><Link className="btn outline" to="/shop">SHOP ALL</Link></div></section></Layout>
   }
 
-  const images = sortedImages(p)
+  const allImages = sortedImages(p)
+  // photos for the chosen color come first, followed by the photos that suit every color
+  const pool = color
+    ? [...allImages.filter((i) => i.color === color), ...allImages.filter((i) => !i.color)]
+    : allImages.filter((i) => !i.color)
+  const images = pool.length ? pool : allImages
   const variants = p.product_variants.filter((v) => v.is_active !== false)
   const sizes = SIZES.filter((s) => variants.some((v) => v.size === s))
   const names = Array.from(new Set(variants.map((v) => v.color).filter((c): c is string => !!c)))
@@ -103,7 +108,7 @@ export default function ProductPage() {
                     aria-label={n}
                     className={`${color === n ? 'swatch on' : 'swatch'}${colorInStock(n) ? '' : ' soldout'}`}
                     style={{ background: hexOf(n) }}
-                    onClick={() => { setColor(n); setSize(''); setMsg('') }}
+                    onClick={() => { setColor(n); setSize(''); setMsg(''); setIdx(0) }}
                   />
                 ))}
               </div>

@@ -125,7 +125,7 @@ function Orders() {
 
 /* ---------------- Products + stock ---------------- */
 type AVariant = { id: string; size: string | null; color: string | null; stock: number; sku: string | null }
-type AImg = { id: string; url: string; kind: string; sort_order: number }
+type AImg = { id: string; url: string; kind: string; sort_order: number; color: string | null }
 type AProduct = Product & { product_images: AImg[]; product_variants: AVariant[] }
 
 const IMG_KINDS = ['primary', 'hover', 'gallery', 'mobile']
@@ -144,6 +144,8 @@ async function shrink(file: File, max = 1400): Promise<Blob> {
 function ImagePanel({ p }: { p: AProduct }) {
   const [imgs, setImgs] = useState<AImg[]>([...p.product_images].sort((a, b) => a.sort_order - b.sort_order))
   const [kind, setKind] = useState('primary')
+  const [color, setColor] = useState('')
+  const colorOpts = Array.from(new Set(p.product_variants.map((v) => v.color).filter((c): c is string => !!c)))
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
 
@@ -159,8 +161,8 @@ function ImagePanel({ p }: { p: AProduct }) {
       if (up.error) throw up.error
       const url = supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl
       const row = await supabase.from('product_images')
-        .insert({ product_id: p.id, url, kind, alt: p.name, sort_order: imgs.length })
-        .select('id,url,kind,sort_order').single()
+        .insert({ product_id: p.id, url, kind, color: color || null, alt: p.name, sort_order: imgs.length })
+        .select('id,url,kind,sort_order,color').single()
       if (row.error) throw row.error
       setImgs([...imgs, row.data as AImg])
       setMsg('Uploaded ✔')
@@ -175,6 +177,13 @@ function ImagePanel({ p }: { p: AProduct }) {
     const { error } = await supabase.from('product_images').update({ kind: k }).eq('id', im.id)
     if (error) { setMsg('Could not change the image type.'); return }
     setImgs(imgs.map((x) => (x.id === im.id ? { ...x, kind: k } : x)))
+  }
+
+  const changeColor = async (im: AImg, c: string) => {
+    if (!supabase) return
+    const { error } = await supabase.from('product_images').update({ color: c || null }).eq('id', im.id)
+    if (error) { setMsg('Could not change the image color. Was the SQL run?'); return }
+    setImgs(imgs.map((x) => (x.id === im.id ? { ...x, color: c || null } : x)))
   }
 
   const remove = async (im: AImg) => {
@@ -196,6 +205,12 @@ function ImagePanel({ p }: { p: AProduct }) {
             <select value={im.kind} onChange={(e) => changeKind(im, e.target.value)}>
               {IMG_KINDS.map((k) => <option key={k}>{k}</option>)}
             </select>
+            {colorOpts.length > 0 && (
+              <select value={im.color ?? ''} onChange={(e) => changeColor(im, e.target.value)}>
+                <option value="">All colors</option>
+                {colorOpts.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            )}
             <button className="linkbtn" onClick={() => remove(im)}>Delete</button>
           </div>
         ))}
@@ -204,10 +219,16 @@ function ImagePanel({ p }: { p: AProduct }) {
         <select value={kind} onChange={(e) => setKind(e.target.value)}>
           {IMG_KINDS.map((k) => <option key={k}>{k}</option>)}
         </select>
+        {colorOpts.length > 0 && (
+          <select value={color} onChange={(e) => setColor(e.target.value)}>
+            <option value="">All colors</option>
+            {colorOpts.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        )}
         <input type="file" accept="image/*" disabled={busy} onChange={upload} />
         <span className="small">{busy ? 'Uploading…' : msg}</span>
       </div>
-      <p className="small">primary = main photo. hover = model photo shown on hover. gallery = extra photos.</p>
+      <p className="small">primary = main photo. hover = model photo shown on hover. gallery = extra photos. Choose a color to show a photo only when that color is selected; "All colors" photos show for every color.</p>
     </div>
   )
 }
@@ -354,7 +375,7 @@ function Products() {
   const [msg, setMsg] = useState('Loading…')
   const load = () => {
     if (!supabase) return
-    supabase.from('products').select('*, product_images(id,url,kind,sort_order), product_variants(id,size,color,stock,sku)').order('sort_order')
+    supabase.from('products').select('*, product_images(id,url,kind,sort_order,color), product_variants(id,size,color,stock,sku)').order('sort_order')
       .then(({ data, error }) => {
         if (error) { setMsg('Could not load products.'); return }
         setList((data ?? []) as unknown as AProduct[])

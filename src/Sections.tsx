@@ -65,12 +65,14 @@ export const SECTION_TYPES: Record<string, SectionDef> = {
   size_chart: {
     label: 'Size chart',
     fields: [
-      T('title', 'Title'), TA('intro', 'Intro text'), SEL('diagram', 'Show the body diagram', ['yes', 'no']),
-      TA('howto', 'How to measure (one step per line)'),
+      SEL('show_logo', 'Show the R&SH mark at the top', ['yes', 'no']),
+      T('title', 'Title'), T('subtitle', 'Subtitle'), TA('intro', 'Intro text (optional)'),
       { key: 'rows', label: 'Sizes (measurements in inches)', kind: 'list', max: 12, fields: [T('size', 'Size (e.g. M)'), T('us', 'US size (e.g. 8-10)'), T('bust', 'Bust'), T('waist', 'Waist'), T('hips', 'Hips')] },
-      TA('tips', 'Fit tips'), TA('note', 'Note under the table'), ANCHOR,
+      SEL('diagram', 'Show the body diagram', ['yes', 'no']),
+      TA('howto', 'How to measure (one line each, e.g. BUST: ...)'),
+      TA('tips', 'Fit tips (optional)'), TA('note', 'Note under the page (optional)'), ANCHOR,
     ],
-    defaults: { title: 'Size Guide', intro: '', diagram: 'yes', howto: '', rows: [{ size: 'S', us: '4-6', bust: '33-34', waist: '26-27', hips: '36-37' }], tips: '', note: '' },
+    defaults: { show_logo: 'yes', title: 'SIZE GUIDE', subtitle: 'UNDERWEAR & LINGERIE', intro: '', diagram: 'yes', howto: '', rows: [{ size: 'S', us: '4-6', bust: '33.5 - 34.5', waist: '26 - 27', hips: '36 - 37' }], tips: '', note: '' },
   },
   newsletter: { label: 'Newsletter signup', fields: [ANCHOR], defaults: {} },
   button: { label: 'Button', fields: [T('label', 'Label'), T('link', 'Link' + LK), SEL('align', 'Alignment', ['center', 'left', 'right']), ANCHOR], defaults: { label: 'SHOP NOW', link: '/shop', align: 'center' } },

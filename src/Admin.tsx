@@ -9,6 +9,7 @@ import { Messages, Tracking } from './AdminExtras'
 import { Reports } from './AdminReports'
 import { StockAlerts, ReturnsAdmin, AbandonedCarts } from './AdminOps'
 import { SetsAdmin } from './AdminSets'
+import { TeamAdmin } from './AdminTeam'
 import { imgUrl, mainImage, money, supabase, type Product } from './lib'
 
 const STAFF = ['owner', 'super_admin', 'store_manager', 'marketing_manager', 'content_editor']
@@ -394,11 +395,31 @@ function Products() {
 }
 
 /* ---------------- Shell ---------------- */
+type TabKey = 'orders' | 'products' | 'newsletter' | 'pages' | 'coupons' | 'reviews' | 'messages' | 'tracking' | 'reports' | 'alerts' | 'returns' | 'carts' | 'sets' | 'team'
+const TABS: { key: TabKey; label: string; area: string }[] = [
+  { key: 'orders', label: 'Orders', area: 'orders' },
+  { key: 'products', label: 'Products & stock', area: 'catalog' },
+  { key: 'sets', label: 'Matching sets', area: 'catalog' },
+  { key: 'pages', label: 'Pages & sections', area: 'content' },
+  { key: 'newsletter', label: 'Newsletter', area: 'marketing' },
+  { key: 'coupons', label: 'Coupons & rewards', area: 'marketing' },
+  { key: 'reviews', label: 'Reviews', area: 'marketing' },
+  { key: 'carts', label: 'Abandoned carts', area: 'marketing' },
+  { key: 'messages', label: 'Messages', area: 'support' },
+  { key: 'returns', label: 'Returns', area: 'support' },
+  { key: 'alerts', label: 'Stock alerts', area: 'support' },
+  { key: 'reports', label: 'Reports', area: 'reports' },
+  { key: 'tracking', label: 'Tracking', area: 'settings' },
+  { key: 'team', label: 'Team & roles', area: 'team' },
+]
+
 export default function Admin() {
   const [session, setSession] = useState<Session | null>(null)
   const [ready, setReady] = useState(false)
   const [role, setRole] = useState<string | null>(null)
-  const [tab, setTab] = useState<'orders' | 'products' | 'newsletter' | 'pages' | 'coupons' | 'reviews' | 'messages' | 'tracking' | 'reports' | 'alerts' | 'returns' | 'carts' | 'sets'>('orders')
+  // area -> can write. 'legacy' = the permissions SQL has not been installed yet (old simple rule)
+  const [perms, setPerms] = useState<Record<string, boolean> | 'legacy' | null>(null)
+  const [tab, setTab] = useState<TabKey>('orders')
 
   useEffect(() => {
     if (!supabase) { setReady(true); return }
@@ -408,17 +429,26 @@ export default function Admin() {
   }, [])
 
   useEffect(() => {
-    if (!supabase || !session) { setRole(null); return }
+    if (!supabase || !session) { setRole(null); setPerms(null); return }
     supabase.from('profiles').select('role').eq('id', session.user.id).maybeSingle()
       .then(({ data }) => setRole((data as { role?: string } | null)?.role ?? 'none'))
+    supabase.rpc('my_permissions').then(({ data, error }) => {
+      if (error || !Array.isArray(data)) { setPerms('legacy'); return }
+      const m: Record<string, boolean> = {}
+      ;(data as { area: string; can_write: boolean }[]).forEach((p) => { m[p.area] = p.can_write })
+      setPerms(m)
+    })
   }, [session])
 
   const signOut = () => supabase?.auth.signOut()
 
   if (!ready) return <p className="msg pad">Loading…</p>
   if (!session) return <Login />
-  if (role === null) return <p className="msg pad">Loading…</p>
-  if (!STAFF.includes(role)) {
+  if (role === null || perms === null) return <p className="msg pad">Loading…</p>
+
+  const can = (area: string) => (perms === 'legacy' ? STAFF.includes(role) && area !== 'team' : area in perms)
+  const visible = TABS.filter((t) => can(t.area))
+  if (visible.length === 0) {
     return (
       <div className="adm-login"><div>
         <h1 className="logo">R&amp;SH</h1>
@@ -427,29 +457,42 @@ export default function Admin() {
       </div></div>
     )
   }
+  const current: TabKey = visible.some((t) => t.key === tab) ? tab : visible[0].key
+  const readOnly = (area: string) => perms !== 'legacy' && !perms[area]
+
+  const panel = () => {
+    switch (current) {
+      case 'orders': return <Orders />
+      case 'products': return <Products />
+      case 'sets': return <SetsAdmin />
+      case 'pages': return <AdminPages />
+      case 'newsletter': return <Subscribers />
+      case 'coupons': return <AdminCoupons />
+      case 'reviews': return <AdminReviews />
+      case 'carts': return <AbandonedCarts />
+      case 'messages': return <Messages />
+      case 'returns': return <ReturnsAdmin />
+      case 'alerts': return <StockAlerts />
+      case 'reports': return <Reports embedded />
+      case 'tracking': return <Tracking />
+      case 'team': return <TeamAdmin />
+    }
+  }
+  const area = TABS.find((t) => t.key === current)!.area
 
   return (
     <div>
       <div className="adm-bar">
         <span className="logo light small2">R&amp;SH Admin</span>
-        <button className={tab === 'orders' ? 'on' : ''} onClick={() => setTab('orders')}>Orders</button>
-        <button className={tab === 'products' ? 'on' : ''} onClick={() => setTab('products')}>Products &amp; stock</button>
-        <button className={tab === 'newsletter' ? 'on' : ''} onClick={() => setTab('newsletter')}>Newsletter</button>
-        <button className={tab === 'pages' ? 'on' : ''} onClick={() => setTab('pages')}>Pages &amp; sections</button>
-        <button className={tab === 'coupons' ? 'on' : ''} onClick={() => setTab('coupons')}>Coupons &amp; rewards</button>
-        <button className={tab === 'reviews' ? 'on' : ''} onClick={() => setTab('reviews')}>Reviews</button>
-        <button className={tab === 'messages' ? 'on' : ''} onClick={() => setTab('messages')}>Messages</button>
-        <button className={tab === 'reports' ? 'on' : ''} onClick={() => setTab('reports')}>Reports</button>
-        <button className={tab === 'tracking' ? 'on' : ''} onClick={() => setTab('tracking')}>Tracking</button>
-        <button className={tab === 'returns' ? 'on' : ''} onClick={() => setTab('returns')}>Returns</button>
-        <button className={tab === 'alerts' ? 'on' : ''} onClick={() => setTab('alerts')}>Stock alerts</button>
-        <button className={tab === 'carts' ? 'on' : ''} onClick={() => setTab('carts')}>Abandoned carts</button>
-        <button className={tab === 'sets' ? 'on' : ''} onClick={() => setTab('sets')}>Matching sets</button>
+        {visible.map((t) => <button key={t.key} className={current === t.key ? 'on' : ''} onClick={() => setTab(t.key)}>{t.label}</button>)}
         <span className="sp" />
         <Link to="/">View site</Link>
         <button onClick={signOut}>Sign out</button>
       </div>
-      <div className="adm-wrap">{tab === 'orders' ? <Orders /> : tab === 'products' ? <Products /> : tab === 'pages' ? <AdminPages /> : tab === 'coupons' ? <AdminCoupons /> : tab === 'reviews' ? <AdminReviews /> : tab === 'messages' ? <Messages /> : tab === 'tracking' ? <Tracking /> : tab === 'reports' ? <Reports embedded /> : tab === 'returns' ? <ReturnsAdmin /> : tab === 'alerts' ? <StockAlerts /> : tab === 'carts' ? <AbandonedCarts /> : tab === 'sets' ? <SetsAdmin /> : <Subscribers />}</div>
+      <div className="adm-wrap">
+        {readOnly(area) && <p className="note">Your role can view this section but not change it. Changes will be refused.</p>}
+        {panel()}
+      </div>
     </div>
   )
 }

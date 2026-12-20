@@ -1,0 +1,17 @@
+.sizeguide { max-width: 980px; }
+.sg-top { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; margin: 20px 0 26px; }
+.sg-fig { background: #fffdf8; border: 1px solid #e6dcc6; border-radius: 14px; padding: 12px; }
+.sg-svg { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto; }
+.sg-how h3 { font-family: var(--heading-font); font-weight: 500; color: var(--emerald); margin-bottom: 10px; }
+.sg-how ol { padding-left: 20px; line-height: 1.9; }
+.sg-units { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+.sg-units button { border: 1px solid var(--emerald); background: none; color: var(--emerald); border-radius: 20px; padding: 6px 18px; }
+.sg-units button.on { background: var(--emerald); color: #fff; }
+.sg-table { overflow-x: auto; }
+.sg-table table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e6dcc6; border-radius: 12px; overflow: hidden; }
+.sg-table th { background: var(--emerald); color: #fff; font-weight: 500; padding: 12px 8px; }
+.sg-table td { text-align: center; padding: 12px 8px; border-top: 1px solid #efe5d2; }
+.sg-table tbody tr:nth-child(even) { background: #fbf7ee; }
+.sg-note { text-align: center; font-size: 13px; color: #666; margin-top: 12px; }
+.sg-tips { max-width: 640px; margin: 14px auto 0; line-height: 1.8; }
+@media (max-width: 800px) { .sg-top { grid-template-columns: 1fr; } }

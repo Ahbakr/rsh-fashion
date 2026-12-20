@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ReviewsStrip } from './Reviews'
 import { Carousel, ComingSoon, imgUrl, Layout, mainImage, Newsletter, PRODUCT_SELECT, supabase, type Product } from './lib'
 import { ContactForm } from './Contact'
+import { SizeChart } from './SizeChart'
 
 export type Cfg = Record<string, unknown>
 export type Section = { id: string; type: string; visible: boolean; config: Cfg }
@@ -60,6 +61,16 @@ export const SECTION_TYPES: Record<string, SectionDef> = {
     label: 'Contact form',
     fields: [T('title', 'Title'), T('subtitle', 'Text above the form'), T('success', 'Message after sending'), ANCHOR],
     defaults: { title: 'Contact Us', subtitle: 'We would love to hear from you.', success: 'Thank you. Your message has been sent.' },
+  },
+  size_chart: {
+    label: 'Size chart',
+    fields: [
+      T('title', 'Title'), TA('intro', 'Intro text'), SEL('diagram', 'Show the body diagram', ['yes', 'no']),
+      TA('howto', 'How to measure (one step per line)'),
+      { key: 'rows', label: 'Sizes (measurements in inches)', kind: 'list', max: 12, fields: [T('size', 'Size (e.g. M)'), T('us', 'US size (e.g. 8-10)'), T('bust', 'Bust'), T('waist', 'Waist'), T('hips', 'Hips')] },
+      TA('tips', 'Fit tips'), TA('note', 'Note under the table'), ANCHOR,
+    ],
+    defaults: { title: 'Size Guide', intro: '', diagram: 'yes', howto: '', rows: [{ size: 'S', us: '4-6', bust: '33-34', waist: '26-27', hips: '36-37' }], tips: '', note: '' },
   },
   newsletter: { label: 'Newsletter signup', fields: [ANCHOR], defaults: {} },
   button: { label: 'Button', fields: [T('label', 'Label'), T('link', 'Link' + LK), SEL('align', 'Alignment', ['center', 'left', 'right']), ANCHOR], defaults: { label: 'SHOP NOW', link: '/shop', align: 'center' } },
@@ -246,6 +257,8 @@ function renderSection(s: Section, cat: Catalog) {
       return <ReviewsStrip title={str(c, 'title')} limit={num(c, 'limit')} featuredOnly={str(c, 'only_featured') === 'featured only'} />
     case 'contact_form':
       return <section className="section narrow"><ContactForm title={str(c, 'title')} subtitle={str(c, 'subtitle')} success={str(c, 'success')} /></section>
+    case 'size_chart':
+      return <SizeChart c={c} />
     case 'newsletter':
       return <section className="section"><div className="nlpage"><Newsletter /></div></section>
     case 'button':

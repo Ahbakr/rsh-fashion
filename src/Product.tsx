@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ProductReviews } from './Reviews'
 import { SetLinks } from './Sets'
-import { addToCart, imgUrl, Layout, money, ProductCard, PRODUCT_SELECT, SIZES, sortedImages, supabase, useWish, type Product } from './lib'
+import { addToCart, imgUrl, Layout, money, ProductCard, PRODUCT_SELECT, SIZES, sortedImages, supabase, useRatings, useWish, type Product } from './lib'
 
 type ColorRow = { name: string; hex: string }
 
@@ -41,6 +41,26 @@ export default function ProductPage() {
   }, [slug])
 
   const [wished, toggle] = useWish(slug ?? '')
+  const ratings = useRatings()
+  const [zoom, setZoom] = useState(false)
+  const [showBar, setShowBar] = useState(false)
+  const buyRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!zoom) return
+    const f = (e: KeyboardEvent) => { if (e.key === 'Escape') setZoom(false) }
+    window.addEventListener('keydown', f)
+    return () => window.removeEventListener('keydown', f)
+  }, [zoom])
+
+  // the mobile "add to bag" bar appears once the real button has scrolled out of view
+  useEffect(() => {
+    const el = buyRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [state, p?.id])
 
   if (state === 'loading') return <Layout><p className="msg pad">Loading…</p></Layout>
   if (state === 'missing' || !p) {
@@ -63,6 +83,7 @@ export default function ProductPage() {
   const stockOf = (s: string) => variants.filter((v) => v.size === s && (!color || v.color === color)).reduce((t, v) => t + v.stock, 0)
   const anyStock = variants.some((v) => v.stock > 0)
   const optionOut = !!size && stockOf(size) <= 0
+  const rt = ratings[p.id]
 
   const add = () => {
     if (hasColors && !color) { setMsg('Please select a color.'); return }
@@ -80,7 +101,7 @@ export default function ProductPage() {
       </div>
       <section className="pdp">
         <div className="gallery">
-          <div className="bigimg">
+          <div className="bigimg" style={{ cursor: images[idx] ? 'zoom-in' : 'default' }} onClick={() => { if (images[idx]) setZoom(true) }}>
             {images[idx] ? <img src={imgUrl(images[idx].url)} alt={p.name} /> : <span className="noimg">R&amp;SH</span>}
           </div>
           {images.length > 1 && (
@@ -93,10 +114,10 @@ export default function ProductPage() {
         </div>
         <div className="info">
           <h1>{p.name}</h1>
+          {rt && <p className="pstars"><span className="star">★</span> {rt.avg.toFixed(1)} <span className="cnt">({rt.count} review{rt.count === 1 ? '' : 's'})</span></p>}
           <p className="pprice">{money(p.base_price)}</p>
           <p className={anyStock ? 'stock in' : 'stock out'}>{anyStock ? 'In stock' : 'Currently out of stock'}</p>
           {p.description && <p className="desc">{p.description}</p>}
-          <p className="comp"><strong>Fabric:</strong> {p.composition}</p>
           {hasColors && (
             <div className="colors">
               <span className="lbl">Color{color ? `: ${color}` : ''}</span>
@@ -121,7 +142,7 @@ export default function ProductPage() {
             ))}
             <Link className="guide" to="/page/size-guide">Size guide</Link>
           </div>
-          <div className="buy">
+          <div className="buy" ref={buyRef}>
             <div className="qty">
               <button onClick={() => setQty(Math.max(1, qty - 1))}>−</button><span>{qty}</span><button onClick={() => setQty(Math.min(10, qty + 1))}>+</button>
             </div>
@@ -130,12 +151,32 @@ export default function ProductPage() {
           </div>
           {(optionOut || !anyStock) && <NotifyBox slug={p.slug} size={size} color={color} />}
           {msg && <p className="note">{msg}{msg === 'Added to your bag.' && <> <Link to="/cart">View bag →</Link></>}</p>}
-          <ul className="facts">
-            <li>Shipping calculated at checkout.</li>
-            <li>See our <Link to="/page/returns-policy">Returns Policy</Link> and <Link to="/page/exchange-policy">Exchange Policy</Link>.</li>
-          </ul>
+          <div className="accs">
+            <details open><summary>Fabric &amp; composition</summary><p>{p.composition}</p></details>
+            <details><summary>Shipping &amp; delivery</summary><p>Shipping is calculated at checkout, so you see the cost before you pay. <Link to="/page/shipping-delivery">Read more</Link>.</p></details>
+            <details><summary>Returns &amp; exchanges</summary><p>See our <Link to="/page/returns-policy">Returns Policy</Link> and <Link to="/page/exchange-policy">Exchange Policy</Link>. To start a request, go to <Link to="/returns">Returns &amp; Exchanges</Link>.</p></details>
+            <details><summary>Size guide</summary><p>Not sure about your size? <Link to="/page/size-guide">See the size guide</Link>.</p></details>
+          </div>
         </div>
       </section>
+      {showBar && (
+        <div className="stickybar">
+          <div className="sb-info"><strong>{p.name}</strong><span>{money(p.base_price)}</span></div>
+          <button className="btn gold" disabled={!anyStock || optionOut} onClick={() => {
+            const incomplete = (hasColors && !color) || !size
+            add()
+            if (incomplete) buyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          }}>{!anyStock ? 'OUT OF STOCK' : optionOut ? 'SOLD OUT' : 'ADD TO BAG'}</button>
+        </div>
+      )}
+      {zoom && images[idx] && (
+        <div className="lightbox" onClick={() => setZoom(false)}>
+          <button className="lbclose" aria-label="Close" onClick={() => setZoom(false)}>✕</button>
+          {images.length > 1 && <button className="lbnav prev" aria-label="Previous" onClick={(e) => { e.stopPropagation(); setIdx((idx - 1 + images.length) % images.length) }}>‹</button>}
+          <img src={imgUrl(images[idx].url)} alt={p.name} onClick={(e) => e.stopPropagation()} />
+          {images.length > 1 && <button className="lbnav next" aria-label="Next" onClick={(e) => { e.stopPropagation(); setIdx((idx + 1) % images.length) }}>›</button>}
+        </div>
+      )}
       <ProductReviews productId={p.id} slug={p.slug} />
       <SetLinks productId={p.id} />
       {related.length > 0 && (

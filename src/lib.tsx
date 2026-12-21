@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { createClient } from '@supabase/supabase-js'
+import './shopui.css'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
@@ -112,6 +113,31 @@ export function useWish(slug: string) {
     pushWish(slug, n.includes(slug))
   }
   return [on, toggle] as const
+}
+
+type Rating = { avg: number; count: number }
+let ratingsPromise: Promise<Record<string, Rating>> | null = null
+/** Average star rating and number of approved reviews per product (shared by every card). */
+export function useRatings() {
+  const [r, setR] = useState<Record<string, Rating>>({})
+  useEffect(() => {
+    if (!supabase) return
+    if (!ratingsPromise) {
+      ratingsPromise = Promise.resolve(supabase.from('reviews').select('product_id,rating').eq('status', 'approved').limit(5000))
+        .then(({ data }) => {
+          const sums: Record<string, { s: number; c: number }> = {}
+          ;(data ?? []).forEach((x: { product_id: string; rating: number }) => {
+            const e = sums[x.product_id] ?? { s: 0, c: 0 }
+            e.s += x.rating; e.c += 1; sums[x.product_id] = e
+          })
+          const out: Record<string, Rating> = {}
+          Object.keys(sums).forEach((k) => { out[k] = { avg: sums[k].s / sums[k].c, count: sums[k].c } })
+          return out
+        })
+    }
+    ratingsPromise.then(setR)
+  }, [])
+  return r
 }
 
 /* ---------- navigation ---------- */
@@ -347,6 +373,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export function ProductCard({ p }: { p: Product }) {
   const [wished, toggle] = useWish(p.slug)
+  const ratings = useRatings()
+  const live = p.product_variants.filter((v) => v.is_active !== false)
+  const stock = live.reduce((t, v) => t + v.stock, 0)
+  const tag = live.length === 0 ? '' : stock <= 0 ? 'Sold out' : stock <= 5 ? 'Low stock' : p.is_new_collection ? 'New' : ''
+  const rt = ratings[p.id]
   const main = mainImage(p)
   const alt = hoverImage(p)
   return (
@@ -358,10 +389,12 @@ export function ProductCard({ p }: { p: Product }) {
             {alt && <img className="alt" src={imgUrl(alt.url)} alt="" loading="lazy" />}
           </div>
         </Link>
+        {tag && <span className={tag === 'New' ? 'tag' : 'tag tag-warn'}>{tag}</span>}
         <button className={wished ? 'heartbtn on' : 'heartbtn'} aria-label="Wishlist" onClick={toggle}>{wished ? '♥' : '♡'}</button>
       </div>
       <Link to={`/product/${p.slug}`}>
         <h3>{p.name}</h3>
+        {rt && <p className="cardstars"><span className="star">★</span> {rt.avg.toFixed(1)} <span className="cnt">({rt.count})</span></p>}
         <p className="price">{money(p.base_price)}</p>
       </Link>
     </article>

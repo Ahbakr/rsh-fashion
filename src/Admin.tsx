@@ -10,7 +10,7 @@ import { Reports } from './AdminReports'
 import { StockAlerts, ReturnsAdmin, AbandonedCarts } from './AdminOps'
 import { SetsAdmin } from './AdminSets'
 import { TeamAdmin } from './AdminTeam'
-import { imgUrl, mainImage, money, supabase, type Product } from './lib'
+import { Loader, imgUrl, mainImage, money, supabase, type Product } from './lib'
 
 const STAFF = ['owner', 'super_admin', 'store_manager', 'marketing_manager', 'content_editor']
 const ORDER_STATUS = ['new', 'processing', 'shipped', 'delivered', 'cancelled']
@@ -442,9 +442,9 @@ export default function Admin() {
 
   const signOut = () => supabase?.auth.signOut()
 
-  if (!ready) return <p className="msg pad">Loading…</p>
+  if (!ready) return <Loader page />
   if (!session) return <Login />
-  if (role === null || perms === null) return <p className="msg pad">Loading…</p>
+  if (role === null || perms === null) return <Loader page />
 
   const can = (area: string) => (perms === 'legacy' ? STAFF.includes(role) && area !== 'team' : area in perms)
   const visible = TABS.filter((t) => can(t.area))

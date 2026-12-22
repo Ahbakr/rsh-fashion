@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { addToCart, imgUrl, Layout, mainImage, money, PRODUCT_SELECT, SIZES, supabase, type Product } from './lib'
+import { Loader, addToCart, imgUrl, Layout, mainImage, money, PRODUCT_SELECT, SIZES, supabase, type Product } from './lib'
 import './sets.css'
 
 type SetItem = { sort_order: number; products: Product | null }
@@ -54,7 +54,7 @@ export function SetsPage() {
     <Layout>
       <section className="pagehead"><h2 className="title">MATCHING SETS</h2><p className="sub">Pieces designed to be worn together.</p></section>
       <section className="section">
-        {sets === null && <p className="msg">Loading…</p>}
+        {sets === null && <Loader />}
         {sets && sets.length === 0 && <div className="center"><p className="sub">New sets are coming soon.</p><Link className="btn outline" to="/shop">SHOP ALL</Link></div>}
         {sets && sets.length > 0 && <SetCards sets={sets} />}
       </section>
@@ -118,7 +118,7 @@ export default function SetPage() {
       })
   }, [slug])
 
-  if (state === 'loading') return <Layout><p className="msg pad">Loading…</p></Layout>
+  if (state === 'loading') return <Layout><Loader page /></Layout>
   if (state === 'missing' || !set) {
     return <Layout><section className="section narrow"><h2 className="title">SET NOT FOUND</h2><div className="center"><Link className="btn outline" to="/sets">ALL SETS</Link></div></section></Layout>
   }

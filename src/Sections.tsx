@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ReviewsStrip } from './Reviews'
-import { Carousel, ComingSoon, imgUrl, Layout, mainImage, Newsletter, PRODUCT_SELECT, supabase, type Product } from './lib'
+import { Loader, Carousel, ComingSoon, imgUrl, Layout, mainImage, Newsletter, PRODUCT_SELECT, supabase, type Product } from './lib'
 import { ContactForm } from './Contact'
 import { SizeChart } from './SizeChart'
 
@@ -153,7 +153,7 @@ function renderSection(s: Section, cat: Catalog) {
               {str(c, 'subtitle') && <p className="sub">{str(c, 'subtitle')}</p>}
             </>
           )}
-          {!cat.ready && <p className="msg">Loading…</p>}
+          {!cat.ready && <Loader />}
           <Carousel products={list} />
           {!slider && str(c, 'cta_label') && <div className="center"><Btn className="btn outline" label={str(c, 'cta_label')} link={str(c, 'cta_link')} /></div>}
         </section>
@@ -308,7 +308,7 @@ export function CmsPage({ slug, fallback }: { slug?: string; fallback?: React.Re
     if (meta && page.seo_description) meta.setAttribute('content', page.seo_description)
   }, [page])
 
-  if (state === 'loading') return <Layout><p className="msg pad">Loading…</p></Layout>
+  if (state === 'loading') return <Layout><Loader page /></Layout>
   if (state === 'missing' || !page) return fallback ? <>{fallback}</> : <ComingSoon />
   const list = Array.isArray(page.sections) ? page.sections : []
   return (

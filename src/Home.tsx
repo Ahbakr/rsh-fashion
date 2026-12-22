@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BASE, Carousel, imgUrl, Layout, mainImage, PRODUCT_SELECT, supabase, type Product } from './lib'
+import { Loader, BASE, Carousel, imgUrl, Layout, mainImage, PRODUCT_SELECT, supabase, type Product } from './lib'
 
 type Cat = { id: string; name: string; slug: string }
 type Print = { name: string; slug: string }
@@ -59,7 +59,7 @@ export default function Home() {
       <section className="section" id="new-collection">
         <h2 className="title">NEW COLLECTION</h2>
         <p className="sub">Discover the latest additions to the R&amp;SH collection.</p>
-        {state === 'loading' && <p className="msg">Loading…</p>}
+        {state === 'loading' && <Loader />}
         {state === 'error' && <p className="msg">Could not load products.</p>}
         <Carousel products={newCollection} />
         <div className="center"><Link className="btn outline" to="/new-collection">EXPLORE NEW COLLECTION</Link></div>

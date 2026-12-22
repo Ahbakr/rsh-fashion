@@ -1,0 +1,7 @@
+.rsh-loader { display: flex; align-items: center; justify-content: center; padding: 56px 0; width: 100%; }
+.rsh-loader.page { min-height: 55vh; }
+.rsh-loader span { font-family: var(--logo-font); font-size: 46px; font-weight: 600; letter-spacing: 3px; color: var(--emerald); animation: rshpulse 1.4s ease-in-out infinite; }
+@keyframes rshpulse { 0%, 100% { opacity: .3; transform: scale(.98); } 50% { opacity: 1; transform: scale(1); } }
+.nf { padding: 30px 0 50px; }
+.nf-code { font-family: var(--logo-font); font-size: 110px; line-height: 1; color: var(--gold); margin-bottom: 8px; }
+.nf .btns { justify-content: center; margin-top: 20px; }

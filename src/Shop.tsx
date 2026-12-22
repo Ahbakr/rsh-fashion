@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { SetsGrid } from './Sets'
-import { Layout, ProductCard, PRODUCT_SELECT, SIZES, supabase, type Product } from './lib'
+import { Loader, Layout, ProductCard, PRODUCT_SELECT, SIZES, supabase, usePageMeta, type Product } from './lib'
 
 type Cat = { name: string; slug: string; description: string | null }
 
@@ -63,6 +63,8 @@ export default function Shop({ mode }: { mode?: 'new' }) {
   const title = mode === 'new' ? 'NEW COLLECTION' : slug ? (cat?.name ?? slug).toUpperCase() : 'SHOP ALL'
   const sub = mode === 'new' ? 'Discover the latest additions to the R&SH collection.' : cat?.description ?? 'Premium women’s essentials, Everyday Essentials, Elevated.'
 
+  usePageMeta(mode === 'new' ? 'New Collection' : slug ? (cat?.name ?? '') : 'Shop All', sub)
+
   return (
     <Layout>
       <section className="pagehead">
@@ -113,7 +115,7 @@ export default function Shop({ mode }: { mode?: 'new' }) {
           <p className="resultbar">{list.length} product{list.length === 1 ? '' : 's'}{filtersOn && <> · <button className="linkbtn" onClick={clear}>Clear filters</button></>}</p>
         )}
         {slug === 'matching-sets' && <SetsGrid />}
-        {state === 'loading' && <p className="msg">Loading…</p>}
+        {state === 'loading' && <Loader />}
         {state === 'error' && <p className="msg">Could not load products.</p>}
         {state === 'ready' && list.length === 0 && <p className="msg">No products match these filters. <button className="linkbtn" onClick={clear}>Clear filters</button></p>}
         <div className="pgrid">

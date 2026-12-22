@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { createClient } from '@supabase/supabase-js'
 import './shopui.css'
+import './polish.css'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
@@ -113,6 +114,20 @@ export function useWish(slug: string) {
     pushWish(slug, n.includes(slug))
   }
   return [on, toggle] as const
+}
+
+/** The R&SH logo, gently pulsing, shown while content loads. */
+export function Loader({ page }: { page?: boolean }) {
+  return <div className={page ? 'rsh-loader page' : 'rsh-loader'} role="status" aria-label="Loading"><span>R&amp;SH</span></div>
+}
+
+/** Sets the browser tab title and the page description for search engines and shares. */
+export function usePageMeta(title: string, description?: string) {
+  useEffect(() => {
+    if (!title) return
+    document.title = `${title} – R&SH`
+    if (description) document.querySelector('meta[name="description"]')?.setAttribute('content', description)
+  }, [title, description])
 }
 
 type Rating = { avg: number; count: number }

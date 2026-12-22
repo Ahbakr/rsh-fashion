@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
-import { supabase } from './lib'
+import { Loader, supabase } from './lib'
 
 const STAFF = ['owner', 'super_admin', 'store_manager', 'marketing_manager', 'content_editor']
 
@@ -122,7 +122,7 @@ export default function AdminExtras() {
     supabase.from('profiles').select('role').eq('id', session.user.id).maybeSingle().then(({ data }) => setRole((data as { role?: string } | null)?.role ?? 'none'))
   }, [session])
 
-  if (!ready || (session && role === null)) return <p className="msg pad">Loading…</p>
+  if (!ready || (session && role === null)) return <Loader page />
   if (!session || !STAFF.includes(role ?? '')) {
     return <div className="adm-login"><div><h1 className="logo">R&amp;SH</h1><p className="error">Please sign in with an admin account at the Admin page first.</p><Link className="btn outline" to="/admin">GO TO ADMIN</Link></div></div>
   }

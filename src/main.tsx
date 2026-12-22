@@ -5,7 +5,8 @@ import './styles.css'
 import Home from './Home'
 import Shop from './Shop'
 import ProductPage from './Product'
-import { ComingSoon, supabase } from './lib'
+import { supabase } from './lib'
+import NotFound from './NotFound'
 import Account from './Account'
 import TrackOrder from './TrackOrder'
 import Search from './Search'
@@ -88,7 +89,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/order-confirmation" element={<Order />} />
         <Route path="/page/:slug" element={<CmsPage />} />
         <Route path="/__preview" element={<PreviewFrame />} />
-        <Route path="*" element={<ComingSoon />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </HashRouter>
   </React.StrictMode>

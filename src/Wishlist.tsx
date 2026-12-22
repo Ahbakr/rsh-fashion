@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getWish, Layout, ProductCard, PRODUCT_SELECT, supabase, syncWishlist, type Product } from './lib'
+import { Loader, getWish, Layout, ProductCard, PRODUCT_SELECT, supabase, syncWishlist, type Product } from './lib'
 
 export default function Wishlist() {
   const [products, setProducts] = useState<Product[]>([])
@@ -31,7 +31,7 @@ export default function Wishlist() {
         {!signedIn && <p className="sub">Sign in to keep your wishlist on every device. <Link to="/account">Sign in</Link></p>}
       </section>
       <section className="section">
-        {!ready && <p className="msg">Loading…</p>}
+        {!ready && <Loader />}
         {ready && products.length === 0 && (
           <div className="center">
             <p className="sub">Your wishlist is empty. Tap the heart on any product to save it here.</p>

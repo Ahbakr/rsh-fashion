@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ProductReviews } from './Reviews'
 import { SetLinks } from './Sets'
-import { addToCart, imgUrl, Layout, money, ProductCard, PRODUCT_SELECT, SIZES, sortedImages, supabase, useRatings, useWish, type Product } from './lib'
+import { Loader, addToCart, imgUrl, Layout, money, ProductCard, PRODUCT_SELECT, SIZES, sortedImages, supabase, useRatings, usePageMeta, useWish, type Product } from './lib'
 
 type ColorRow = { name: string; hex: string }
 
@@ -62,7 +62,31 @@ export default function ProductPage() {
     return () => io.disconnect()
   }, [state, p?.id])
 
-  if (state === 'loading') return <Layout><p className="msg pad">Loading…</p></Layout>
+  usePageMeta(p?.name ?? '', p?.description || (p ? `${p.name} by R&SH` : undefined))
+
+  // product data for search engines
+  useEffect(() => {
+    if (!p) return
+    const im = sortedImages(p)[0]
+    const rating = ratings[p.id]
+    const data = {
+      '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.description || p.name,
+      brand: { '@type': 'Brand', name: 'R&SH' }, sku: p.slug,
+      image: im ? new URL(imgUrl(im.url), window.location.href).href : undefined,
+      offers: {
+        '@type': 'Offer', priceCurrency: 'USD', price: Number(p.base_price).toFixed(2),
+        availability: p.product_variants.some((v) => v.stock > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      },
+      ...(rating ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: rating.avg.toFixed(1), reviewCount: rating.count } } : {}),
+    }
+    const el = document.createElement('script')
+    el.type = 'application/ld+json'
+    el.text = JSON.stringify(data)
+    document.head.appendChild(el)
+    return () => { el.remove() }
+  }, [p, ratings])
+
+  if (state === 'loading') return <Layout><Loader page /></Layout>
   if (state === 'missing' || !p) {
     return <Layout><section className="section narrow"><h2 className="title">PRODUCT NOT FOUND</h2><div className="center"><Link className="btn outline" to="/shop">SHOP ALL</Link></div></section></Layout>
   }

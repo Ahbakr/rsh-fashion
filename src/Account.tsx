@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
-import { Layout, money, supabase } from './lib'
+import { Loader, Layout, money, supabase } from './lib'
 
 type OItem = { id: string; product_name: string; size: string | null; color: string | null; qty: number; line_total: number }
 type Order = { id: string; order_number: string; created_at: string; status: string; payment_status: string; total: number; order_items: OItem[] }
@@ -138,7 +138,7 @@ function Dashboard({ session }: { session: Session }) {
         </ul>
       </div>
       <h3 className="acct-h">My orders</h3>
-      {!loaded && <p className="small">Loading…</p>}
+      {!loaded && <Loader />}
       {loaded && orders.length === 0 && <p className="small">You have no orders yet. <Link to="/shop">Start shopping</Link></p>}
       {orders.map((o) => (
         <div className="adm-card" key={o.id}>
@@ -181,7 +181,7 @@ export default function Account() {
     <Layout>
       <section className="pagehead"><h2 className="title">MY ACCOUNT</h2></section>
       <section className="section narrow">
-        {!ready ? <p className="msg">Loading…</p>
+        {!ready ? <Loader />
           : recovery && session ? <Recovery done={() => setRecovery(false)} />
           : session ? <Dashboard session={session} />
           : <AuthForms />}

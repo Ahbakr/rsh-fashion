@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { money, supabase } from './lib'
+import { Loader, money, supabase } from './lib'
 import { useStaff } from './staff'
 import './reports.css'
 
@@ -342,7 +342,7 @@ export function Reports({ embedded }: { embedded?: boolean }) {
 
 export default function AdminReports() {
   const staff = useStaff()
-  if (!staff.ready) return <p className="msg pad">Loading…</p>
+  if (!staff.ready) return <Loader page />
   if (!staff.ok) {
     return <div className="adm-login"><div><h1 className="logo">R&amp;SH</h1><p className="error">Please sign in with an admin account at the Admin page first.</p><Link className="btn outline" to="/admin">GO TO ADMIN</Link></div></div>
   }

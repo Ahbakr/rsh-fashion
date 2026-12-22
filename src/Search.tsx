@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Layout, ProductCard, PRODUCT_SELECT, searchProducts, supabase, type Product } from './lib'
+import { Loader, Layout, ProductCard, PRODUCT_SELECT, searchProducts, supabase, type Product } from './lib'
 
 export default function Search() {
   const [params, setParams] = useSearchParams()
@@ -27,7 +27,7 @@ export default function Search() {
         </form>
       </section>
       <section className="section">
-        {!ready && <p className="msg">Loading…</p>}
+        {!ready && <Loader />}
         {ready && q && <p className="sub">{results.length} result{results.length === 1 ? '' : 's'} for “{q}”</p>}
         {ready && q && results.length === 0 && <p className="msg">No products found. Try a different word.</p>}
         <div className="pgrid">{results.map((p) => <ProductCard key={p.id} p={p} />)}</div>

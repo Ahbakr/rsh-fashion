@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { money, supabase } from './lib'
+import { Loader, money, supabase } from './lib'
 import { useStaff } from './staff'
 import './reports.css'
 
@@ -32,10 +32,10 @@ export default function PrintOrder() {
     })
   }, [staff.ok, id])
 
-  if (!staff.ready) return <p className="msg pad">Loading…</p>
+  if (!staff.ready) return <Loader page />
   if (!staff.ok) return <div className="adm-login"><div><p className="error">Please sign in with an admin account first.</p><Link className="btn outline" to="/admin">GO TO ADMIN</Link></div></div>
   if (missing) return <p className="msg pad">Order not found.</p>
-  if (!o) return <p className="msg pad">Loading…</p>
+  if (!o) return <Loader page />
   const a = o.shipping_address ?? {}
   const invoice = type === 'invoice'
 

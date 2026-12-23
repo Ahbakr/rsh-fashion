@@ -10,11 +10,11 @@ import { Reports } from './AdminReports'
 import { StockAlerts, ReturnsAdmin, AbandonedCarts } from './AdminOps'
 import { SetsAdmin } from './AdminSets'
 import { TeamAdmin } from './AdminTeam'
+import { OrdersPanel } from './AdminOrders'
+import { CustomersAdmin } from './AdminCustomers'
 import { Loader, imgUrl, mainImage, money, supabase, type Product } from './lib'
 
 const STAFF = ['owner', 'super_admin', 'store_manager', 'marketing_manager', 'content_editor']
-const ORDER_STATUS = ['new', 'processing', 'shipped', 'delivered', 'cancelled']
-const PAY_STATUS = ['pending', 'paid', 'refunded']
 
 /* ---------------- Login ---------------- */
 function Login() {
@@ -40,86 +40,6 @@ function Login() {
         {err && <p className="error">{err}</p>}
         <button className="btn gold full" disabled={busy}>{busy ? 'SIGNING IN…' : 'SIGN IN'}</button>
       </form>
-    </div>
-  )
-}
-
-/* ---------------- Orders ---------------- */
-type OItem = { id: string; product_name: string; size: string | null; color: string | null; qty: number; unit_price: number; line_total: number }
-type Order = {
-  id: string; order_number: string; created_at: string; email: string; customer_name: string; phone: string | null
-  shipping_address: Record<string, string>; subtotal: number; shipping_cost: number; total: number
-  payment_method: string; payment_status: string; status: string; order_items: OItem[]
-}
-
-function Orders() {
-  const [orders, setOrders] = useState<Order[]>([])
-  const [open, setOpen] = useState('')
-  const [msg, setMsg] = useState('Loading…')
-
-  const load = () => {
-    if (!supabase) return
-    supabase.from('orders').select('*, order_items(*)').order('created_at', { ascending: false })
-      .then(({ data, error }) => {
-        if (error) { setMsg('Could not load orders.'); return }
-        setOrders((data ?? []) as unknown as Order[])
-        setMsg((data ?? []).length ? '' : 'No orders yet.')
-      })
-  }
-  useEffect(load, [])
-
-  const update = async (id: string, patch: Partial<Order>) => {
-    if (!supabase) return
-    const { error } = await supabase.from('orders').update(patch).eq('id', id)
-    if (error) { alert('Could not save this change.'); return }
-    setOrders(orders.map((o) => (o.id === id ? { ...o, ...patch } : o)))
-  }
-
-  return (
-    <div>
-      <h2>Orders</h2>
-      {msg && <p className="small">{msg}</p>}
-      {orders.map((o) => (
-        <div className="adm-card" key={o.id}>
-          <div className="adm-row" onClick={() => setOpen(open === o.id ? '' : o.id)}>
-            <strong>{o.order_number}</strong>
-            <span>{new Date(o.created_at).toLocaleString()}</span>
-            <span>{o.customer_name}</span>
-            <strong>{money(o.total)}</strong>
-          </div>
-          <div className="adm-controls">
-            <label>Status
-              <select value={o.status} onChange={(e) => update(o.id, { status: e.target.value })}>
-                {ORDER_STATUS.map((s) => <option key={s}>{s}</option>)}
-              </select>
-            </label>
-            <label>Payment
-              <select value={o.payment_status} onChange={(e) => update(o.id, { payment_status: e.target.value })}>
-                {PAY_STATUS.map((s) => <option key={s}>{s}</option>)}
-              </select>
-            </label>
-            <span className="small">{o.payment_method}</span>
-            <Link className="btn gold smallbtn" target="_blank" to={`/admin-print/${o.id}?type=invoice`}>Invoice</Link>
-            <Link className="btn outline smallbtn" target="_blank" to={`/admin-print/${o.id}?type=packing`}>Packing slip</Link>
-          </div>
-          {open === o.id && (
-            <div className="adm-detail">
-              <p><strong>Contact:</strong> {o.email} · {o.phone}</p>
-              <p><strong>Ship to:</strong> {o.shipping_address.line1}, {o.shipping_address.line2}, {o.shipping_address.city}, {o.shipping_address.state} {o.shipping_address.zip}, {o.shipping_address.country}</p>
-              <table>
-                <thead><tr><th>Item</th><th>Color</th><th>Size</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
-                <tbody>
-                  {o.order_items.map((i) => (
-                    <tr key={i.id}><td>{i.product_name}</td><td>{i.color ?? '—'}</td><td>{i.size}</td><td>{i.qty}</td><td>{money(i.unit_price)}</td><td>{money(i.line_total)}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-              <p>Subtotal {money(o.subtotal)} · Shipping {money(o.shipping_cost)} · <strong>Total {money(o.total)}</strong></p>
-              <p className="small">Cancelling an order returns its items to stock automatically (run reports.sql once).</p>
-            </div>
-          )}
-        </div>
-      ))}
     </div>
   )
 }
@@ -395,9 +315,10 @@ function Products() {
 }
 
 /* ---------------- Shell ---------------- */
-type TabKey = 'orders' | 'products' | 'newsletter' | 'pages' | 'coupons' | 'reviews' | 'messages' | 'tracking' | 'reports' | 'alerts' | 'returns' | 'carts' | 'sets' | 'team'
+type TabKey = 'orders' | 'customers' | 'products' | 'newsletter' | 'pages' | 'coupons' | 'reviews' | 'messages' | 'tracking' | 'reports' | 'alerts' | 'returns' | 'carts' | 'sets' | 'team'
 const TABS: { key: TabKey; label: string; area: string }[] = [
   { key: 'orders', label: 'Orders', area: 'orders' },
+  { key: 'customers', label: 'Customers', area: 'orders' },
   { key: 'products', label: 'Products & stock', area: 'catalog' },
   { key: 'sets', label: 'Matching sets', area: 'catalog' },
   { key: 'pages', label: 'Pages & sections', area: 'content' },
@@ -462,7 +383,8 @@ export default function Admin() {
 
   const panel = () => {
     switch (current) {
-      case 'orders': return <Orders />
+      case 'orders': return <OrdersPanel />
+      case 'customers': return <CustomersAdmin />
       case 'products': return <Products />
       case 'sets': return <SetsAdmin />
       case 'pages': return <AdminPages />

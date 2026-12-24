@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ProductReviews } from './Reviews'
 import { SetLinks } from './Sets'
-import { Loader, addToCart, imgUrl, Layout, money, ProductCard, PRODUCT_SELECT, SIZES, sortedImages, supabase, useRatings, usePageMeta, useWish, type Product } from './lib'
+import { Loader, addToCart, imgUrl, Layout, money, ProductCard, PRODUCT_SELECT, SIZES, sortedImages, supabase, useRatings, usePageMeta, useWish, discountPct, Price, RecentlyViewed, TrustRow, trackRecent, type Product } from './lib'
 
 type ColorRow = { name: string; hex: string }
 
@@ -63,6 +63,8 @@ export default function ProductPage() {
   }, [state, p?.id])
 
   usePageMeta(p?.name ?? '', p?.description || (p ? `${p.name} by R&SH` : undefined))
+
+  useEffect(() => { if (p) trackRecent(p.slug) }, [p?.slug])
 
   // product data for search engines
   useEffect(() => {
@@ -139,8 +141,9 @@ export default function ProductPage() {
         <div className="info">
           <h1>{p.name}</h1>
           {rt && <p className="pstars"><span className="star">★</span> {rt.avg.toFixed(1)} <span className="cnt">({rt.count} review{rt.count === 1 ? '' : 's'})</span></p>}
-          <p className="pprice">{money(p.base_price)}</p>
+          <p className="pprice"><Price p={p} />{discountPct(p) > 0 && <span className="savetag">Save {discountPct(p)}%</span>}</p>
           <p className={anyStock ? 'stock in' : 'stock out'}>{anyStock ? 'In stock' : 'Currently out of stock'}</p>
+          {!!size && !optionOut && stockOf(size) <= 5 && <p className="stock low">Only {stockOf(size)} left in this size</p>}
           {p.description && <p className="desc">{p.description}</p>}
           {hasColors && (
             <div className="colors">
@@ -175,6 +178,7 @@ export default function ProductPage() {
           </div>
           {(optionOut || !anyStock) && <NotifyBox slug={p.slug} size={size} color={color} />}
           {msg && <p className="note">{msg}{msg === 'Added to your bag.' && <> <Link to="/cart">View bag →</Link></>}</p>}
+          <TrustRow />
           <div className="accs">
             <details open><summary>Fabric &amp; composition</summary><p>{p.composition}</p></details>
             <details><summary>Shipping &amp; delivery</summary><p>Shipping is calculated at checkout, so you see the cost before you pay. <Link to="/page/shipping-delivery">Read more</Link>.</p></details>
@@ -209,6 +213,7 @@ export default function ProductPage() {
           <div className="pgrid">{related.map((r) => <ProductCard key={r.id} p={r} />)}</div>
         </section>
       )}
+      <RecentlyViewed exclude={p.slug} />
     </Layout>
   )
 }

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { createClient } from '@supabase/supabase-js'
 import './shopui.css'
 import './polish.css'
+import './trust.css'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
@@ -21,6 +22,7 @@ export type Product = {
   category_id?: string | null
   is_new_collection?: boolean
   is_featured?: boolean
+  compare_at_price?: number | null
   sort_order?: number
   created_at?: string
   categories?: { name: string; slug: string } | null
@@ -66,6 +68,14 @@ export const addToCart = (item: CartItem) => {
   window.dispatchEvent(new Event('rsh-cart'))
 }
 export const getWish = () => read<string>(WISH)
+
+const RECENT = 'rsh_recent'
+export const trackRecent = (slug: string) => {
+  const r = read<string>(RECENT).filter((s) => s !== slug)
+  r.unshift(slug)
+  localStorage.setItem(RECENT, JSON.stringify(r.slice(0, 12)))
+}
+export const getRecent = () => read<string>(RECENT)
 
 async function pushWish(slug: string, add: boolean) {
   if (!supabase) return
@@ -114,6 +124,51 @@ export function useWish(slug: string) {
     pushWish(slug, n.includes(slug))
   }
   return [on, toggle] as const
+}
+
+/** Percentage saved when an original (compare-at) price is higher than the current price. */
+export const discountPct = (p: { base_price: number; compare_at_price?: number | null }) =>
+  p.compare_at_price && Number(p.compare_at_price) > Number(p.base_price)
+    ? Math.round((1 - Number(p.base_price) / Number(p.compare_at_price)) * 100) : 0
+
+export function Price({ p }: { p: Product }) {
+  const off = discountPct(p)
+  return <>{off > 0 && <s className="was">{money(p.compare_at_price as number)}</s>}<span className={off > 0 ? 'now' : ''}>{money(p.base_price)}</span></>
+}
+
+const Ico = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+)
+
+/** Small reassurance list shown on the product page, bag and checkout. */
+export function TrustRow({ compact }: { compact?: boolean }) {
+  return (
+    <ul className={compact ? 'trust compact' : 'trust'}>
+      <li><Ico d="M6 11V8a6 6 0 0112 0v3M5 11h14v10H5z" /> Secure checkout</li>
+      <li><Ico d="M2 6h12v10H2zM14 10h4l3 3v3h-7zM6 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z" /> Shipping cost shown before you pay</li>
+      <li><Ico d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" /> <Link to="/page/returns-policy">Returns &amp; exchanges</Link></li>
+    </ul>
+  )
+}
+
+/** "Recently viewed" row on product pages. */
+export function RecentlyViewed({ exclude }: { exclude?: string }) {
+  const [items, setItems] = useState<Product[]>([])
+  useEffect(() => {
+    const slugs = getRecent().filter((s) => s !== exclude).slice(0, 6)
+    if (!supabase || slugs.length === 0) { setItems([]); return }
+    supabase.from('products').select(PRODUCT_SELECT).eq('is_active', true).in('slug', slugs).then(({ data }) => {
+      const list = (data ?? []) as unknown as Product[]
+      setItems(slugs.map((s) => list.find((p) => p.slug === s)).filter((p): p is Product => !!p))
+    })
+  }, [exclude])
+  if (items.length === 0) return null
+  return (
+    <section className="section">
+      <h2 className="title small">RECENTLY VIEWED</h2>
+      <div className="pgrid">{items.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+    </section>
+  )
 }
 
 /** The R&SH logo, gently pulsing, shown while content loads. */
@@ -391,7 +446,8 @@ export function ProductCard({ p }: { p: Product }) {
   const ratings = useRatings()
   const live = p.product_variants.filter((v) => v.is_active !== false)
   const stock = live.reduce((t, v) => t + v.stock, 0)
-  const tag = live.length === 0 ? '' : stock <= 0 ? 'Sold out' : stock <= 5 ? 'Low stock' : p.is_new_collection ? 'New' : ''
+  const off = discountPct(p)
+  const tag = live.length === 0 ? '' : stock <= 0 ? 'Sold out' : off > 0 ? `-${off}%` : stock <= 5 ? 'Low stock' : p.is_new_collection ? 'New' : ''
   const rt = ratings[p.id]
   const main = mainImage(p)
   const alt = hoverImage(p)
@@ -404,13 +460,13 @@ export function ProductCard({ p }: { p: Product }) {
             {alt && <img className="alt" src={imgUrl(alt.url)} alt="" loading="lazy" />}
           </div>
         </Link>
-        {tag && <span className={tag === 'New' ? 'tag' : 'tag tag-warn'}>{tag}</span>}
+        {tag && <span className={tag === 'New' ? 'tag' : tag.startsWith('-') ? 'tag tag-sale' : 'tag tag-warn'}>{tag}</span>}
         <button className={wished ? 'heartbtn on' : 'heartbtn'} aria-label="Wishlist" onClick={toggle}>{wished ? '♥' : '♡'}</button>
       </div>
       <Link to={`/product/${p.slug}`}>
         <h3>{p.name}</h3>
         {rt && <p className="cardstars"><span className="star">★</span> {rt.avg.toFixed(1)} <span className="cnt">({rt.count})</span></p>}
-        <p className="price">{money(p.base_price)}</p>
+        <p className="price"><Price p={p} /></p>
       </Link>
     </article>
   )

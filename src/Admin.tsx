@@ -231,6 +231,7 @@ function AddProduct({ onCreated }: { onCreated: () => void }) {
 function ProductEditor({ p, onSaved }: { p: AProduct; onSaved: () => void }) {
   const [name, setName] = useState(p.name)
   const [price, setPrice] = useState(String(p.base_price))
+  const [was, setWas] = useState(p.compare_at_price ? String(p.compare_at_price) : '')
   const [desc, setDesc] = useState(p.description ?? '')
   const [active, setActive] = useState(p.is_active !== false)
   const [isNew, setIsNew] = useState(!!p.is_new_collection)
@@ -242,10 +243,11 @@ function ProductEditor({ p, onSaved }: { p: AProduct; onSaved: () => void }) {
   const save = async () => {
     if (!supabase) return
     const n = Number(price)
-    if (!name.trim() || isNaN(n) || n < 0) { setState('Check the name and price.'); return }
+    const w = was.trim() === '' ? null : Number(was)
+    if (!name.trim() || isNaN(n) || n < 0 || (w !== null && (isNaN(w) || w < 0))) { setState('Check the name and prices.'); return }
     setState('Saving…')
     const a = await supabase.from('products').update({
-      name: name.trim(), base_price: n, description: desc || null,
+      name: name.trim(), base_price: n, compare_at_price: w, description: desc || null,
       is_active: active, is_new_collection: isNew, is_featured: featured,
     }).eq('id', p.id)
     const results = await Promise.all(p.product_variants.map((v) => {
@@ -264,6 +266,7 @@ function ProductEditor({ p, onSaved }: { p: AProduct; onSaved: () => void }) {
           <input value={name} onChange={(e) => setName(e.target.value)} />
           <div className="adm-inline">
             <label>Price $ <input type="number" step="0.01" min="0" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
+            <label>Original price $ <input type="number" step="0.01" min="0" placeholder="for a sale" value={was} onChange={(e) => setWas(e.target.value)} /></label>
             <label><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Visible</label>
             <label><input type="checkbox" checked={isNew} onChange={(e) => setIsNew(e.target.checked)} /> New Collection</label>
             <label><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} /> Featured</label>

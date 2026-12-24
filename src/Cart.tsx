@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getCart, saveCart, imgUrl, Layout, money, type CartItem } from './lib'
+import { getCart, saveCart, imgUrl, Layout, money, TrustRow, type CartItem } from './lib'
 
 export default function Cart() {
   const [items, setItems] = useState<CartItem[]>(getCart())
@@ -44,6 +44,7 @@ export default function Cart() {
               <div className="row"><span>Subtotal</span><strong>{money(subtotal)}</strong></div>
               <p className="small">Shipping calculated at checkout.</p>
               <Link className="btn gold full" to="/checkout">CHECKOUT</Link>
+              <TrustRow compact />
               <div className="center"><Link className="linkbtn" to="/shop">Continue shopping</Link></div>
             </div>
           </>

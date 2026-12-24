@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { clearCart, getCart, Layout, money, supabase } from './lib'
+import { clearCart, getCart, Layout, money, supabase, TrustRow } from './lib'
 
 type Rate = { id: string; name: string; price: number }
 type Pay = { code: string; name: string; description: string | null; is_enabled: boolean }
@@ -196,6 +196,7 @@ export default function Checkout() {
           <div className="row"><span>Shipping</span><span>{rate ? money(rate.price) : '—'}</span></div>
           <div className="row total"><span>Total</span><strong>{money(total)}</strong></div>
           <p className="small">Final prices and discounts are confirmed by the store when the order is placed.</p>
+          <TrustRow compact />
         </aside>
       </section>
     </Layout>

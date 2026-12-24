@@ -1,0 +1,10 @@
+.was { color: #999; margin-right: 8px; text-decoration: line-through; font-weight: 400; }
+.now { color: #9b2c2c; }
+.tag.tag-sale { background: #9b2c2c; color: #fff; }
+.savetag { display: inline-block; margin-left: 10px; font-size: 12px; background: #f6e3e3; color: #9b2c2c; padding: 2px 8px; border-radius: 3px; vertical-align: middle; font-weight: 500; }
+.stock.low { color: #8a4b00; font-weight: 600; margin-top: -8px; }
+.trust { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 8px; font-size: 13px; color: #444; }
+.trust li { display: flex; align-items: center; gap: 10px; }
+.trust svg { color: var(--emerald); flex: none; }
+.trust a { text-decoration: underline; color: var(--emerald); }
+.trust.compact { margin-top: 14px; font-size: 12px; }

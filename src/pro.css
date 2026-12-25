@@ -26,3 +26,26 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .smap ul { list-style: none; padding: 0; margin: 0; line-height: 2.3; }
 .smap a:hover { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 900px) { .icons > .burger { display: inline-flex; } }
+
+.header { flex-wrap: wrap; row-gap: 10px; }
+.hsearch { position: relative; flex: 0 1 380px; display: flex; align-items: center; border: 1px solid #d8ccb0; border-radius: 24px; background: #fff; }
+.hsearch:focus-within { border-color: var(--emerald); }
+.header .hsearch input { flex: 1; min-width: 0; border: 0; background: none; padding: 9px 16px; font-size: 14px; outline: 0; }
+.hsearch > button { border: 0; background: none; color: var(--emerald); padding: 6px 14px; cursor: pointer; }
+.hresults { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30; background: #fff; border: 1px solid #e6dcc6; box-shadow: 0 12px 28px rgba(24,59,48,.14); max-height: 60vh; overflow-y: auto; }
+.hresults a { display: flex; align-items: center; gap: 12px; padding: 8px 12px; font-size: 14px; }
+.hresults a:hover, .hresults a:focus { background: var(--ivory); }
+.hresults img { width: 44px; height: 44px; object-fit: cover; }
+.hresults span { flex: 1; }
+.hresults p { padding: 12px; margin: 0; font-size: 14px; }
+@media (min-width: 901px) {
+  .header .nav { order: 3; flex-basis: 100%; margin: 0; }
+}
+@media (max-width: 900px) {
+  .header { column-gap: 12px; }
+  .hsearch { order: 3; flex-basis: 100%; }
+}
+.track { justify-content: safe center; }
+.carousel.fits .arrow { visibility: hidden; }
+.catgrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.catgrid .catcard { flex: 0 1 calc((100% - 108px) / 7); min-width: 150px; }

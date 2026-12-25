@@ -220,7 +220,7 @@ const FIXED: Record<string, string> = {
 }
 export const pathFor = (label: string) => FIXED[label] ?? `/page/${slugify(label)}`
 
-const NAV = ['Shop All', 'Underwear', 'Bras', 'Tops', 'Robes', 'Matching Sets', 'Sleepwear', 'Loungewear', 'New Collection', 'Signature Prints', 'About R&SH']
+const NAV = ['Shop All', 'Underwear', 'Bras', 'Tops', 'Robes', 'Matching Sets', 'Sleepwear', 'Loungewear', 'New Collection', 'Signature Prints']
 const FOOTER: { title: string; items: string[] }[] = [
   { title: 'SHOP', items: ['Shop All', 'Underwear', 'Bras', 'Tops', 'Robes', 'Matching Sets', 'Sleepwear', 'Loungewear', 'New Collection', 'Signature Prints'] },
   { title: 'CUSTOMER CARE', items: ['Contact Us', 'FAQ', 'Shipping & Delivery', 'Returns Policy', 'Exchange Policy', 'Size Guide', 'Order Tracking', 'Start a Return'] },
@@ -236,50 +236,59 @@ export function searchProducts(list: Product[], q: string) {
   })
 }
 
-function SearchBox({ onClose }: { onClose: () => void }) {
+function HeaderSearch() {
   const nav = useNavigate()
   const [q, setQ] = useState('')
-  const [all, setAll] = useState<Product[]>([])
-  useEffect(() => {
-    if (!supabase) return
+  const [focus, setFocus] = useState(false)
+  const [all, setAll] = useState<Product[] | null>(null)
+  const load = () => {
+    setFocus(true)
+    if (all || !supabase) return
     supabase.from('products').select(PRODUCT_SELECT).eq('is_active', true)
       .then(({ data }) => setAll((data ?? []) as unknown as Product[]))
-  }, [])
-  const found = q.trim().length >= 2 ? searchProducts(all, q) : []
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (q.trim()) { nav(`/search?q=${encodeURIComponent(q.trim())}`); onClose() }
   }
+  const typed = q.trim().length >= 2
+  const found = typed && all ? searchProducts(all, q).slice(0, 6) : []
+  const done = () => { setFocus(false); setQ(''); (document.activeElement as HTMLElement | null)?.blur() }
   return (
-    <div className="searchov" onClick={onClose}>
-      <div className="searchbox" onClick={(e) => e.stopPropagation()}>
-        <form onSubmit={submit}>
-          <input autoFocus placeholder="Search products, categories, colors…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <button className="btn gold">SEARCH</button>
-          <button type="button" className="closebtn" onClick={onClose} aria-label="Close">✕</button>
-        </form>
-        {q.trim().length >= 2 && found.length === 0 && <p className="small">No products found.</p>}
-        {found.slice(0, 6).map((p) => {
-          const im = mainImage(p)
-          return (
-            <Link key={p.id} to={`/product/${p.slug}`} className="sres" onClick={onClose}>
-              <span className="sthumb">{im ? <img src={imgUrl(im.url)} alt="" /> : null}</span>
-              <span className="sname">{p.name}</span>
-              <span>{money(p.base_price)}</span>
-            </Link>
-          )
-        })}
-        {found.length > 6 && <p className="small">Press SEARCH to see all {found.length} results.</p>}
-      </div>
-    </div>
+    <form className="hsearch" role="search"
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocus(false) }}
+      onKeyDown={(e) => { if (e.key === 'Escape') done() }}
+      onSubmit={(e) => { e.preventDefault(); if (q.trim()) { nav(`/search?q=${encodeURIComponent(q.trim())}`); done() } }}>
+      <input aria-label="Search products" placeholder="Search products" value={q} onFocus={load} onChange={(e) => { setQ(e.target.value); setFocus(true) }} />
+      <button aria-label="Search"><Icon name="search" /></button>
+      {focus && typed && all && (
+        <div className="hresults">
+          {found.length === 0 && <p>No products found.</p>}
+          {found.map((p) => {
+            const im = mainImage(p)
+            return (
+              <Link key={p.id} to={`/product/${p.slug}`} onClick={done}>
+                {im && <img src={imgUrl(im.url)} alt="" />}
+                <span>{p.name}</span><strong>{money(p.base_price)}</strong>
+              </Link>
+            )
+          })}
+        </div>
+      )}
+    </form>
   )
 }
 
 export function Carousel({ products }: { products: Product[] }) {
   const track = useRef<HTMLDivElement>(null)
   const scroll = (dir: number) => track.current?.scrollBy({ left: dir * 300, behavior: 'smooth' })
+  const [fits, setFits] = useState(false)
+  useEffect(() => {
+    const el = track.current
+    if (!el) return
+    const check = () => setFits(el.scrollWidth <= el.clientWidth + 2)
+    check()
+    window.addEventListener('resize', check)
+    return () => window.removeEventListener('resize', check)
+  }, [products.length])
   return (
-    <div className="carousel">
+    <div className={fits ? 'carousel fits' : 'carousel'}>
       <button className="arrow" aria-label="Previous" onClick={() => scroll(-1)}>‹</button>
       <div className="track" ref={track}>
         {products.map((p) => <ProductCard key={p.id} p={p} />)}
@@ -309,7 +318,6 @@ function useNavPages() {
 export function Header() {
   const [open, setOpen] = useState(false)
   const [count, setCount] = useState(cartCount())
-  const [searching, setSearching] = useState(false)
   const navPages = useNavPages()
   const [wcount, setWcount] = useState(getWish().length)
   useEffect(() => {
@@ -328,6 +336,7 @@ export function Header() {
     <>
     <header className="header">
       <Link className="logo" to="/">R&amp;SH</Link>
+      <HeaderSearch />
       <nav className={open ? 'nav open' : 'nav'}>
         {NAV.map((l) => (
           <Link key={l} to={pathFor(l)} onClick={() => setOpen(false)}>{l}</Link>
@@ -337,14 +346,12 @@ export function Header() {
         ))}
       </nav>
       <div className="icons">
-        <button aria-label="Search" onClick={() => setSearching(true)}><Icon name="search" /></button>
         <Link className="bagbtn" to="/account" aria-label="Account"><Icon name="user" /></Link>
         <Link className="bagbtn" to="/wishlist" aria-label="Wishlist"><Icon name="heart" />{wcount > 0 && <span className="badge">{wcount}</span>}</Link>
         <Link className="bagbtn" to="/cart" aria-label="Bag"><Icon name="bag" />{count > 0 && <span className="badge">{count}</span>}</Link>
         <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}><Icon name="menu" /></button>
       </div>
     </header>
-    {searching && <SearchBox onClose={() => setSearching(false)} />}
     </>
   )
 }

@@ -209,7 +209,7 @@ function renderSection(s: Section, cat: Catalog) {
                 <div><h3>{str(it, 'title')}</h3><p>{str(it, 'text')}</p><Btn className="plink" label={str(it, 'link_label')} link={str(it, 'link')} /></div>
               </div>
             ) : (
-              <div className="promo b" key={i} style={{ backgroundImage: str(it, 'image') ? `linear-gradient(90deg, rgba(6,75,60,0) 40%, rgba(6,75,60,.94) 72%), url(${imgUrl(str(it, 'image'))})` : undefined }}>
+              <div className="promo b" key={i} style={{ backgroundImage: str(it, 'image') ? `linear-gradient(90deg, rgba(6,75,60,0) 15%, rgba(6,75,60,.95) 58%), url(${imgUrl(str(it, 'image'))})` : undefined }}>
                 <div><h3>{str(it, 'title')}</h3><p>{str(it, 'text')}</p><Btn className="plink" label={str(it, 'link_label')} link={str(it, 'link')} /></div>
               </div>
             )

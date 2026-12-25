@@ -105,7 +105,7 @@ export default function ConsentLayer() {
     })
   }, [])
 
-  const hasIds = !!ids && Object.values(ids).some(Boolean)
+  const hasIds = !!ids && [ids.ga4_id, ids.gtm_id, ids.meta_pixel_id, ids.clarity_id].some(Boolean)
 
   useEffect(() => {
     if (!ids || !consent) return

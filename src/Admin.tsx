@@ -333,7 +333,7 @@ const TABS: { key: TabKey; label: string; area: string }[] = [
   { key: 'returns', label: 'Returns', area: 'support' },
   { key: 'alerts', label: 'Stock alerts', area: 'support' },
   { key: 'reports', label: 'Reports', area: 'reports' },
-  { key: 'tracking', label: 'Tracking', area: 'settings' },
+  { key: 'tracking', label: 'Social & tracking', area: 'settings' },
   { key: 'team', label: 'Team & roles', area: 'team' },
 ]
 

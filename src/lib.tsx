@@ -400,8 +400,24 @@ export function Newsletter() {
   )
 }
 
+function useSocialLinks() {
+  const [links, setLinks] = useState<Record<string, string>>({})
+  useEffect(() => {
+    if (!supabase) return
+    supabase.from('public_settings').select('key,value').like('key', 'social_%').then(({ data }) => {
+      const o: Record<string, string> = {}
+      ;(data ?? []).forEach((r: { key: string; value: string }) => {
+        if (/^https:\/\//i.test(r.value)) o[r.key.replace('social_', '')] = r.value
+      })
+      setLinks(o)
+    })
+  }, [])
+  return links
+}
+
 export function Footer() {
   const extra = useNavPages().filter((p) => p.show_in_footer)
+  const social = useSocialLinks()
   return (
     <footer className="footer">
       <Newsletter />
@@ -411,12 +427,12 @@ export function Footer() {
           <p className="ffash">R&amp;SH Fashion</p>
           <p>Everyday Essentials, Elevated.</p>
         </div>
-        {FOOTER.map((c) => (
+        {FOOTER.filter((c) => c.title !== 'CONNECT WITH US' || Object.keys(social).length > 0).map((c) => (
           <div key={c.title}>
             <h4>{c.title}</h4>
             <ul>
-              {c.items.map((i) => (
-                <li key={i}>{c.title === 'CONNECT WITH US' ? i : <Link to={pathFor(i)}>{i}</Link>}</li>
+              {c.items.filter((i) => c.title !== 'CONNECT WITH US' || social[i.toLowerCase()]).map((i) => (
+                <li key={i}>{c.title === 'CONNECT WITH US' ? <a href={social[i.toLowerCase()]} target="_blank" rel="noopener noreferrer">{i}</a> : <Link to={pathFor(i)}>{i}</Link>}</li>
               ))}
               {c.title === 'COMPANY' && extra.map((p) => (
                 <li key={p.slug}><Link to={`/page/${p.slug}`}>{p.nav_label || p.title}</Link></li>

@@ -62,6 +62,56 @@ const FIELDS: { key: string; label: string; hint: string; ok: (v: string) => boo
   { key: 'clarity_id', label: 'Microsoft Clarity – Project ID', hint: 'Letters and numbers', ok: (v) => /^[a-z0-9]{6,20}$/i.test(v) },
 ]
 
+const SOCIAL = [
+  { key: 'social_instagram', label: 'Instagram', hint: 'https://instagram.com/yourpage' },
+  { key: 'social_facebook', label: 'Facebook', hint: 'https://facebook.com/yourpage' },
+  { key: 'social_pinterest', label: 'Pinterest', hint: 'https://pinterest.com/yourpage' },
+  { key: 'social_tiktok', label: 'TikTok', hint: 'https://tiktok.com/@yourpage' },
+]
+
+function SocialLinks() {
+  const [vals, setVals] = useState<Record<string, string>>({})
+  const [msg, setMsg] = useState('')
+  useEffect(() => {
+    if (!supabase) return
+    supabase.from('public_settings').select('key,value').in('key', SOCIAL.map((f) => f.key)).then(({ data }) => {
+      const o: Record<string, string> = {}
+      ;(data ?? []).forEach((r: { key: string; value: string }) => { o[r.key] = r.value })
+      setVals(o)
+    })
+  }, [])
+  const save = async () => {
+    if (!supabase) return
+    for (const f of SOCIAL) {
+      const v = (vals[f.key] ?? '').trim()
+      if (v && !/^https:\/\/\S+$/i.test(v)) { setMsg(`${f.label}: the link must start with https://`); return }
+    }
+    for (const f of SOCIAL) {
+      const v = (vals[f.key] ?? '').trim()
+      const r = v
+        ? await supabase.from('public_settings').upsert({ key: f.key, value: v, updated_at: new Date().toISOString() })
+        : await supabase.from('public_settings').delete().eq('key', f.key)
+      if (r.error) { setMsg(`Could not save: ${r.error.message}`); return }
+    }
+    setMsg('Saved ✔ Reload the store to see the links at the bottom of the page.')
+  }
+  return (
+    <div>
+      <h2>Social media links</h2>
+      <p className="small">Paste the full link of each page. An empty field hides that name from the store footer.</p>
+      <div className="adm-card">
+        {SOCIAL.map((f) => (
+          <label className="pf" key={f.key}>{f.label}
+            <input type="url" placeholder={f.hint} value={vals[f.key] ?? ''} onChange={(e) => setVals({ ...vals, [f.key]: e.target.value })} />
+          </label>
+        ))}
+        <button className="btn gold" onClick={save}>SAVE LINKS</button>
+        {msg && <p className="note">{msg}</p>}
+      </div>
+    </div>
+  )
+}
+
 export function Tracking() {
   const [vals, setVals] = useState<Record<string, string>>({})
   const [msg, setMsg] = useState('')
@@ -90,6 +140,7 @@ export function Tracking() {
   }
   return (
     <div>
+      <SocialLinks />
       <h2>Tracking &amp; analytics</h2>
       <p className="small">Leave a field empty to turn that tool off. If every field is empty, the cookie banner is not shown. Only paste public IDs here, never passwords or secret keys.</p>
       <div className="adm-card">

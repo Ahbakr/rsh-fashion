@@ -146,7 +146,7 @@ export function TrustRow({ compact }: { compact?: boolean }) {
     <ul className={compact ? 'trust compact' : 'trust'}>
       <li><Ico d="M6 11V8a6 6 0 0112 0v3M5 11h14v10H5z" /> Secure checkout</li>
       <li><Ico d="M2 6h12v10H2zM14 10h4l3 3v3h-7zM6 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z" /> Shipping cost shown before you pay</li>
-      <li><Ico d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" /> <Link to="/page/returns-policy">Returns &amp; exchanges</Link></li>
+      <li><Ico d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" /> <Link to="/page/returns-policy">Final sale · Returns policy</Link></li>
     </ul>
   )
 }

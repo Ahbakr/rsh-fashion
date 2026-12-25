@@ -182,7 +182,7 @@ export default function ProductPage() {
           <div className="accs">
             <details open><summary>Fabric &amp; composition</summary><p>{p.composition}</p></details>
             <details><summary>Shipping &amp; delivery</summary><p>Shipping is calculated at checkout, so you see the cost before you pay. <Link to="/page/shipping-delivery">Read more</Link>.</p></details>
-            <details><summary>Returns &amp; exchanges</summary><p>See our <Link to="/page/returns-policy">Returns Policy</Link> and <Link to="/page/exchange-policy">Exchange Policy</Link>. To start a request, go to <Link to="/returns">Returns &amp; Exchanges</Link>.</p></details>
+            <details><summary>Returns (final sale)</summary><p><strong>Final sale.</strong> Returns are accepted only for damaged, defective or incorrect items. See our <Link to="/page/returns-policy">Returns Policy</Link>. To report a problem, go to <Link to="/returns">Report a Problem</Link>.</p></details>
             <details><summary>Size guide</summary><p>Not sure about your size? <Link to="/page/size-guide">See the size guide</Link>.</p></details>
           </div>
         </div>

@@ -168,6 +168,7 @@ export default function Checkout() {
           ))}
           {method?.description && <p className="small">{method.description}</p>}
           {err && <p className="error">{err}</p>}
+          <p className="small"><strong>All sales are final</strong> except for damaged, defective or incorrect items. By placing your order you agree to our <Link to="/page/terms-conditions" target="_blank">Terms &amp; Conditions</Link> and <Link to="/page/returns-policy" target="_blank">Returns Policy</Link>.</p>
           <button className="btn gold full" disabled={busy || rates.length === 0 || !pay}>{busy ? 'PLACING ORDER…' : 'PLACE ORDER'}</button>
         </form>
         <aside className="summary">

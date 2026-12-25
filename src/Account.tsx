@@ -147,7 +147,7 @@ function Dashboard({ session }: { session: Session }) {
           <ul className="facts">
             {o.order_items.map((i) => <li key={i.id}>{i.product_name} · {i.color ? `${i.color} · ` : ''}{i.size} × {i.qty}</li>)}
           </ul>
-          {(o.status === 'shipped' || o.status === 'delivered') && <p className="small"><Link to={`/returns?order=${o.order_number}`}>Request a return or exchange</Link></p>}
+          {(o.status === 'shipped' || o.status === 'delivered') && <p className="small"><Link to={`/returns?order=${o.order_number}`}>Report a problem with this order</Link></p>}
         </div>
       ))}
       {rets.length > 0 && (

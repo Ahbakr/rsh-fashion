@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Layout, supabase } from './lib'
 
 type Tracked = { order_number: string; status: string; items: { name: string; size: string | null; color: string | null; qty: number }[] }
-const REASONS = ['Does not fit', 'Changed my mind', 'Damaged or defective', 'Wrong item received', 'Other']
+const REASONS = ['Damaged or defective', 'Wrong item received']
 
 const friendly = (m: string) => {
   if (m.includes('NOT_ELIGIBLE')) return 'Returns can be requested once your order has shipped.'
@@ -19,7 +19,6 @@ export default function Returns() {
   const [email, setEmail] = useState('')
   const [order, setOrder] = useState<Tracked | null>(null)
   const [picked, setPicked] = useState<number[]>([])
-  const [type, setType] = useState('return')
   const [reason, setReason] = useState(REASONS[0])
   const [details, setDetails] = useState('')
   const [msg, setMsg] = useState('')
@@ -47,7 +46,7 @@ export default function Returns() {
     if (picked.length === 0) { setMsg('Please choose at least one item.'); return }
     setBusy(true); setMsg('')
     const { error } = await supabase.rpc('request_return', {
-      p_order_number: order.order_number, p_email: email, p_type: type, p_reason: reason, p_details: details,
+      p_order_number: order.order_number, p_email: email, p_type: 'return', p_reason: reason, p_details: details,
       p_items: picked.map((i) => ({ name: order.items[i].name, size: order.items[i].size ?? '', color: order.items[i].color ?? '', qty: order.items[i].qty })),
     })
     setBusy(false)
@@ -59,8 +58,8 @@ export default function Returns() {
 
   return (
     <Layout>
-      <section className="pagehead"><h2 className="title">RETURNS &amp; EXCHANGES</h2>
-        <p className="sub">Please read our <Link to="/page/returns-policy">Returns Policy</Link> and <Link to="/page/exchange-policy">Exchange Policy</Link> first.</p>
+      <section className="pagehead"><h2 className="title">REPORT A PROBLEM</h2>
+        <p className="sub">All sales are final. Use this form only for damaged, defective or incorrect items, within 14 days of delivery. See our <Link to="/page/returns-policy">Returns Policy</Link>.</p>
       </section>
       <section className="section narrow">
         {done ? (
@@ -86,14 +85,11 @@ export default function Returns() {
                     <span>{it.name} · {it.color ? `${it.color} · ` : ''}{it.size} × {it.qty}</span>
                   </label>
                 ))}
-                <label className="pf">What would you like?
-                  <select value={type} onChange={(e) => setType(e.target.value)}><option value="return">Return</option><option value="exchange">Exchange</option></select>
-                </label>
                 <label className="pf">Reason
                   <select value={reason} onChange={(e) => setReason(e.target.value)}>{REASONS.map((r) => <option key={r}>{r}</option>)}</select>
                 </label>
-                <label className="pf">Details (for an exchange, tell us the size or color you want)
-                  <textarea rows={4} maxLength={2000} value={details} onChange={(e) => setDetails(e.target.value)} />
+                <label className="pf">Describe the problem
+                  <textarea required rows={4} maxLength={2000} value={details} onChange={(e) => setDetails(e.target.value)} />
                 </label>
                 {msg && <p className="error">{msg}</p>}
                 <button className="btn gold full" disabled={busy}>{busy ? 'SENDING…' : 'SEND REQUEST'}</button>

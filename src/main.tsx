@@ -17,7 +17,9 @@ import AdminExtras from './AdminExtras'
 import PrintOrder from './PrintOrder'
 import Wishlist from './Wishlist'
 import Returns from './Returns'
+import Sitemap from './Sitemap'
 import './ops.css'
+import './pro.css'
 import CartTracker from './cartTracker'
 import RestoreCart from './RestoreCart'
 import SetPage, { SetsPage } from './Sets'
@@ -87,6 +89,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/order-confirmation" element={<Order />} />
+        <Route path="/page/sitemap" element={<Sitemap />} />
         <Route path="/page/:slug" element={<CmsPage />} />
         <Route path="/__preview" element={<PreviewFrame />} />
         <Route path="*" element={<NotFound />} />

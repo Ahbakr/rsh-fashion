@@ -1,3 +1,4 @@
+import { Icon } from './Icons'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { createClient } from '@supabase/supabase-js'
@@ -336,11 +337,11 @@ export function Header() {
         ))}
       </nav>
       <div className="icons">
-        <button aria-label="Search" onClick={() => setSearching(true)}>⌕</button>
-        <Link className="bagbtn" to="/account" aria-label="Account">♙</Link>
-        <Link className="bagbtn" to="/wishlist" aria-label="Wishlist">♡{wcount > 0 && <span className="badge">{wcount}</span>}</Link>
-        <Link className="bagbtn" to="/cart" aria-label="Bag">⛉{count > 0 && <span className="badge">{count}</span>}</Link>
-        <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}>☰</button>
+        <button aria-label="Search" onClick={() => setSearching(true)}><Icon name="search" /></button>
+        <Link className="bagbtn" to="/account" aria-label="Account"><Icon name="user" /></Link>
+        <Link className="bagbtn" to="/wishlist" aria-label="Wishlist"><Icon name="heart" />{wcount > 0 && <span className="badge">{wcount}</span>}</Link>
+        <Link className="bagbtn" to="/cart" aria-label="Bag"><Icon name="bag" />{count > 0 && <span className="badge">{count}</span>}</Link>
+        <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}><Icon name="menu" /></button>
       </div>
     </header>
     {searching && <SearchBox onClose={() => setSearching(false)} />}
@@ -477,7 +478,7 @@ export function ProductCard({ p }: { p: Product }) {
           </div>
         </Link>
         {tag && <span className={tag === 'New' ? 'tag' : tag.startsWith('-') ? 'tag tag-sale' : 'tag tag-warn'}>{tag}</span>}
-        <button className={wished ? 'heartbtn on' : 'heartbtn'} aria-label="Wishlist" onClick={toggle}>{wished ? '♥' : '♡'}</button>
+        <button className={wished ? 'heartbtn on' : 'heartbtn'} aria-label="Wishlist" onClick={toggle}><Icon name="heart" filled={wished} /></button>
       </div>
       <Link to={`/product/${p.slug}`}>
         <h3>{p.name}</h3>

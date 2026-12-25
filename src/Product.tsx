@@ -1,3 +1,4 @@
+import { Icon } from './Icons'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ProductReviews } from './Reviews'
@@ -174,7 +175,7 @@ export default function ProductPage() {
               <button onClick={() => setQty(Math.max(1, qty - 1))}>−</button><span>{qty}</span><button onClick={() => setQty(Math.min(10, qty + 1))}>+</button>
             </div>
             <button className="btn gold wide" disabled={!anyStock || optionOut} onClick={add}>{!anyStock ? 'OUT OF STOCK' : optionOut ? 'SOLD OUT' : 'ADD TO BAG'}</button>
-            <button className={wished ? 'heartbtn big on' : 'heartbtn big'} aria-label="Wishlist" onClick={toggle}>{wished ? '♥' : '♡'}</button>
+            <button className={wished ? 'heartbtn big on' : 'heartbtn big'} aria-label="Wishlist" onClick={toggle}><Icon name="heart" filled={wished} /></button>
           </div>
           {(optionOut || !anyStock) && <NotifyBox slug={p.slug} size={size} color={color} />}
           {msg && <p className="note">{msg}{msg === 'Added to your bag.' && <> <Link to="/cart">View bag →</Link></>}</p>}

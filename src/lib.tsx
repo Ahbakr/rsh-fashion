@@ -153,7 +153,7 @@ export function TrustRow({ compact }: { compact?: boolean }) {
 }
 
 /** "Recently viewed" row on product pages. */
-export function RecentlyViewed({ exclude }: { exclude?: string }) {
+export function RecentlyViewed({ exclude, hide = [] }: { exclude?: string; hide?: string[] }) {
   const [items, setItems] = useState<Product[]>([])
   useEffect(() => {
     const slugs = getRecent().filter((s) => s !== exclude).slice(0, 6)
@@ -163,11 +163,12 @@ export function RecentlyViewed({ exclude }: { exclude?: string }) {
       setItems(slugs.map((s) => list.find((p) => p.slug === s)).filter((p): p is Product => !!p))
     })
   }, [exclude])
-  if (items.length === 0) return null
+  const shown = items.filter((p) => !hide.includes(p.slug))
+  if (shown.length === 0) return null
   return (
     <section className="section">
       <h2 className="title small">RECENTLY VIEWED</h2>
-      <div className="pgrid">{items.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+      <div className="pgrid pcenter">{shown.map((p) => <ProductCard key={p.id} p={p} />)}</div>
     </section>
   )
 }

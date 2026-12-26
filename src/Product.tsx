@@ -1,4 +1,5 @@
 import { Icon } from './Icons'
+import SizeGuideModal from './SizeGuideModal'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ProductReviews } from './Reviews'
@@ -33,6 +34,7 @@ export default function ProductPage() {
         if (!data) { setState('missing'); return }
         const prod = data as unknown as Product
         setP(prod); setState('ready'); window.scrollTo(0, 0)
+        setColor(prod.product_variants.find((v) => v.color && v.stock > 0 && v.is_active !== false)?.color ?? '')
         if (prod.category_id) {
           const r = await supabase!.from('products').select(PRODUCT_SELECT).eq('is_active', true)
             .eq('category_id', prod.category_id).neq('id', prod.id).limit(4)
@@ -44,6 +46,7 @@ export default function ProductPage() {
   const [wished, toggle] = useWish(slug ?? '')
   const ratings = useRatings()
   const [zoom, setZoom] = useState(false)
+  const [guide, setGuide] = useState(false)
   const [showBar, setShowBar] = useState(false)
   const buyRef = useRef<HTMLDivElement>(null)
 
@@ -168,7 +171,7 @@ export default function ProductPage() {
             {sizes.map((s) => (
               <button key={s} className={`${size === s ? 'sz on' : 'sz'}${stockOf(s) <= 0 ? ' soldout' : ''}`} onClick={() => { setSize(s); setMsg('') }}>{s}</button>
             ))}
-            <Link className="guide" to="/page/size-guide">Size guide</Link>
+            <button type="button" className="guide" onClick={() => setGuide(true)}>Size guide</button>
           </div>
           <div className="buy" ref={buyRef}>
             <div className="qty">
@@ -184,7 +187,6 @@ export default function ProductPage() {
             <details open><summary>Fabric &amp; composition</summary><p>{p.composition}</p></details>
             <details><summary>Shipping &amp; delivery</summary><p>Shipping is calculated at checkout, so you see the cost before you pay. <Link to="/page/shipping-delivery">Read more</Link>.</p></details>
             <details><summary>Returns (final sale)</summary><p><strong>Final sale.</strong> Returns are accepted only for damaged, defective or incorrect items. See our <Link to="/page/returns-policy">Returns Policy</Link>. To report a problem, go to <Link to="/returns">Report a Problem</Link>.</p></details>
-            <details><summary>Size guide</summary><p>Not sure about your size? <Link to="/page/size-guide">See the size guide</Link>.</p></details>
           </div>
         </div>
       </section>
@@ -211,10 +213,11 @@ export default function ProductPage() {
       {related.length > 0 && (
         <section className="section">
           <h2 className="title small">YOU MAY ALSO LIKE</h2>
-          <div className="pgrid">{related.map((r) => <ProductCard key={r.id} p={r} />)}</div>
+          <div className="pgrid pcenter">{related.map((r) => <ProductCard key={r.id} p={r} />)}</div>
         </section>
       )}
-      <RecentlyViewed exclude={p.slug} />
+      <RecentlyViewed exclude={p.slug} hide={related.map((r) => r.slug)} />
+      {guide && <SizeGuideModal onClose={() => setGuide(false)} />}
     </Layout>
   )
 }

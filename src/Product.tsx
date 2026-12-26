@@ -171,7 +171,7 @@ export default function ProductPage() {
             {sizes.map((s) => (
               <button key={s} className={`${size === s ? 'sz on' : 'sz'}${stockOf(s) <= 0 ? ' soldout' : ''}`} onClick={() => { setSize(s); setMsg('') }}>{s}</button>
             ))}
-            <button type="button" className="guide" onClick={() => setGuide(true)}>Size guide</button>
+            <button type="button" className="guide" onClick={() => setGuide(true)}>Find my size · Size guide</button>
           </div>
           <div className="buy" ref={buyRef}>
             <div className="qty">

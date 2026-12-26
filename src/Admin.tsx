@@ -6,6 +6,7 @@ import AdminPages from './AdminPages'
 import AdminCoupons from './AdminCoupons'
 import AdminReviews from './AdminReviews'
 import { Messages, Tracking } from './AdminExtras'
+import { FitAdmin } from './Fits'
 import { Reports } from './AdminReports'
 import { StockAlerts, ReturnsAdmin, AbandonedCarts } from './AdminOps'
 import { SetsAdmin } from './AdminSets'
@@ -318,12 +319,13 @@ function Products() {
 }
 
 /* ---------------- Shell ---------------- */
-type TabKey = 'orders' | 'customers' | 'products' | 'newsletter' | 'pages' | 'coupons' | 'reviews' | 'messages' | 'tracking' | 'reports' | 'alerts' | 'returns' | 'carts' | 'sets' | 'team'
+type TabKey = 'orders' | 'customers' | 'products' | 'newsletter' | 'pages' | 'coupons' | 'reviews' | 'messages' | 'tracking' | 'reports' | 'alerts' | 'returns' | 'carts' | 'sets' | 'team' | 'fits'
 const TABS: { key: TabKey; label: string; area: string }[] = [
   { key: 'orders', label: 'Orders', area: 'orders' },
   { key: 'customers', label: 'Customers', area: 'orders' },
   { key: 'products', label: 'Products & stock', area: 'catalog' },
   { key: 'sets', label: 'Matching sets', area: 'catalog' },
+  { key: 'fits', label: 'Model photos', area: 'catalog' },
   { key: 'pages', label: 'Pages & sections', area: 'content' },
   { key: 'newsletter', label: 'Newsletter', area: 'marketing' },
   { key: 'coupons', label: 'Coupons & rewards', area: 'marketing' },
@@ -400,6 +402,7 @@ export default function Admin() {
       case 'alerts': return <StockAlerts />
       case 'reports': return <Reports embedded />
       case 'tracking': return <Tracking />
+      case 'fits': return <FitAdmin />
       case 'team': return <TeamAdmin />
     }
   }

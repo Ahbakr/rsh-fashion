@@ -1,5 +1,6 @@
 import { Icon } from './Icons'
 import SizeGuideModal from './SizeGuideModal'
+import { FitGallery } from './Fits'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ProductReviews } from './Reviews'
@@ -216,6 +217,7 @@ export default function ProductPage() {
           <div className="pgrid pcenter">{related.map((r) => <ProductCard key={r.id} p={r} />)}</div>
         </section>
       )}
+      <FitGallery slug={p.slug} />
       <RecentlyViewed exclude={p.slug} hide={related.map((r) => r.slug)} />
       {guide && <SizeGuideModal onClose={() => setGuide(false)} />}
     </Layout>

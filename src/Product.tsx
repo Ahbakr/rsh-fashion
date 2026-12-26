@@ -1,6 +1,6 @@
 import { Icon } from './Icons'
 import SizeGuideModal from './SizeGuideModal'
-import { FitGallery } from './Fits'
+import { ProductMedia } from './Fits'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ProductReviews } from './Reviews'
@@ -131,6 +131,7 @@ export default function ProductPage() {
         {p.categories && <> / <Link to={`/category/${p.categories.slug}`}>{p.categories.name}</Link></>} / {p.name}
       </div>
       <section className="pdp">
+        <ProductMedia slug={p.slug}>
         <div className="gallery">
           <div className="bigimg" style={{ cursor: images[idx] ? 'zoom-in' : 'default' }} onClick={() => { if (images[idx]) setZoom(true) }}>
             {images[idx] ? <img src={imgUrl(images[idx].url)} alt={p.name} /> : <span className="noimg">R&amp;SH</span>}
@@ -143,6 +144,7 @@ export default function ProductPage() {
             </div>
           )}
         </div>
+        </ProductMedia>
         <div className="info">
           <h1>{p.name}</h1>
           {rt && <p className="pstars"><span className="star">★</span> {rt.avg.toFixed(1)} <span className="cnt">({rt.count} review{rt.count === 1 ? '' : 's'})</span></p>}
@@ -217,7 +219,6 @@ export default function ProductPage() {
           <div className="pgrid pcenter">{related.map((r) => <ProductCard key={r.id} p={r} />)}</div>
         </section>
       )}
-      <FitGallery slug={p.slug} />
       <RecentlyViewed exclude={p.slug} hide={related.map((r) => r.slug)} />
       {guide && <SizeGuideModal onClose={() => setGuide(false)} />}
     </Layout>

@@ -5,22 +5,39 @@ type Fit = { id: string; product_slug: string; url: string; height: string; size
 const load = async (slug: string) =>
   ((await supabase?.from('product_fits').select('*').eq('product_slug', slug).order('created_at'))?.data ?? []) as Fit[]
 
-export function FitGallery({ slug }: { slug: string }) {
+export function ProductMedia({ slug, children }: { slug: string; children: React.ReactNode }) {
   const [items, setItems] = useState<Fit[]>([])
-  useEffect(() => { setItems([]); load(slug).then(setItems) }, [slug])
-  if (!items.length) return null
+  const [model, setModel] = useState(false)
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    setItems([]); setModel(false); setI(0)
+    load(slug).then(setItems)
+  }, [slug])
+  const f = items[i]
   return (
-    <section className="section">
-      <h2 className="title small">SEE IT ON DIFFERENT BODIES</h2>
-      <div className="fits">
-        {items.map((f) => (
-          <figure key={f.id}>
-            <img src={f.url} alt={`Model ${f.height} wearing size ${f.size}`} loading="lazy" />
-            <figcaption>Height {f.height} · Wears size {f.size}</figcaption>
+    <div className="media">
+      {items.length > 0 && (
+        <div className="mtabs" role="group" aria-label="Photo view">
+          <button type="button" aria-pressed={!model} onClick={() => setModel(false)}>Product</button>
+          <button type="button" aria-pressed={model} onClick={() => setModel(true)}>On model</button>
+        </div>
+      )}
+      {model && f ? (
+        <div className="mview">
+          <figure>
+            <img src={f.url} alt={`Model ${f.height} wearing size ${f.size}`} />
+            <figcaption><span>{f.height}</span><strong>Wears size {f.size}</strong></figcaption>
           </figure>
-        ))}
-      </div>
-    </section>
+          {items.length > 1 && (
+            <div className="thumbs">
+              {items.map((x, n) => (
+                <button type="button" key={x.id} className={n === i ? 'on' : ''} aria-label={`Size ${x.size}`} onClick={() => setI(n)}><img src={x.url} alt="" /></button>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : children}
+    </div>
   )
 }
 

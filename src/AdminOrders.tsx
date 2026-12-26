@@ -1,3 +1,4 @@
+import GiftNote from './GiftNote'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { money, supabase } from './lib'
@@ -121,6 +122,7 @@ export function OrdersPanel() {
           {open === o.id && (
             <div className="adm-detail">
               <p><strong>Contact:</strong> {o.email} · {o.phone}</p>
+              <GiftNote order={o.order_number} />
               <p><strong>Ship to:</strong> {o.shipping_address.line1}, {o.shipping_address.line2}, {o.shipping_address.city}, {o.shipping_address.state} {o.shipping_address.zip}, {o.shipping_address.country}</p>
               <table>
                 <thead><tr><th>Item</th><th>Color</th><th>Size</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>

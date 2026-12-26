@@ -85,6 +85,8 @@ export default function Checkout() {
   const pdisc = loy && pn > 0 ? Math.round(pn * loy.value * 100) / 100 : 0
   const total = Math.max(0, subtotal + shipping - cdisc - pdisc)
 
+  const [gift, setGift] = useState('')
+
   const applyCoupon = async () => {
     if (!supabase || !couponInput.trim()) return
     if (!f.email.trim()) { setCouponMsg('Enter your email above first.'); return }
@@ -112,10 +114,15 @@ export default function Checkout() {
       p_coupon_code: applied ? applied.code : null,
       p_redeem_points: pn,
     })
+    if (error) { setBusy(false); setErr(friendly(error.message)); return }
+    let giftFailed = false
+    if (gift.trim()) {
+      const r = await supabase.rpc('save_gift_message', { p_order_number: (data as { order_number: string }).order_number, p_email: f.email, p_message: gift })
+      giftFailed = !!r.error || r.data !== true
+    }
     setBusy(false)
-    if (error) { setErr(friendly(error.message)); return }
     sessionStorage.setItem('rsh_last_order', JSON.stringify({
-      ...(data as object), email: f.email, name: f.name,
+      ...(data as object), giftFailed, email: f.email, name: f.name,
       payment_name: method?.name ?? '', payment_desc: method?.description ?? '',
     }))
     clearCart()
@@ -168,6 +175,10 @@ export default function Checkout() {
           ))}
           {method?.description && <p className="small">{method.description}</p>}
           {err && <p className="error">{err}</p>}
+          <label className="giftfield">Gift message (optional)
+            <textarea rows={3} maxLength={250} value={gift} onChange={(e) => setGift(e.target.value)} placeholder="We will include your message with the order" />
+            <span className="small">{gift.length}/250</span>
+          </label>
           <p className="small"><strong>All sales are final</strong> except for damaged, defective or incorrect items. By placing your order you agree to our <Link to="/page/terms-conditions" target="_blank">Terms &amp; Conditions</Link> and <Link to="/page/returns-policy" target="_blank">Returns Policy</Link>.</p>
           <button className="btn gold full" disabled={busy || rates.length === 0 || !pay}>{busy ? 'PLACING ORDER…' : 'PLACE ORDER'}</button>
         </form>

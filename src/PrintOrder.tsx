@@ -1,3 +1,4 @@
+import GiftNote from './GiftNote'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Loader, money, supabase } from './lib'
@@ -61,7 +62,7 @@ export default function PrintOrder() {
       </div>
       <div className="invcols">
         <div><strong>Ship to</strong><p>{o.customer_name}<br />{a.line1}{a.line2 ? `, ${a.line2}` : ''}<br />{a.city}, {a.state} {a.zip}<br />{a.country}</p></div>
-        <div><strong>Contact</strong><p>{o.email}<br />{o.phone}</p></div>
+        <div><strong>Contact</strong><p>{o.email}<br />{o.phone}</p><GiftNote order={o.order_number} /></div>
         {invoice && <div><strong>Payment</strong><p>{o.payment_method}<br />Status: {o.payment_status}</p></div>}
       </div>
       <table className="invtable">

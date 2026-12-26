@@ -1,3 +1,4 @@
+import { QuickAdd, BackToTop } from './Quick'
 import { Icon } from './Icons'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -462,6 +463,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <Header />
       {children}
       <Footer />
+      <BackToTop />
     </>
   )
 }
@@ -493,6 +495,7 @@ export function ProductCard({ p }: { p: Product }) {
         {rt && <p className="cardstars"><span className="star">★</span> {rt.avg.toFixed(1)} <span className="cnt">({rt.count})</span></p>}
         <p className="price"><Price p={p} /></p>
       </Link>
+      <QuickAdd p={p} />
     </article>
   )
 }
